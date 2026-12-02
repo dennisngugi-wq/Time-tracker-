@@ -3345,6 +3345,7 @@ export interface components {
             /** Format: int32 */
             inputSeconds: number | null;
             hasDeviceData: boolean;
+            projectIsInternal: boolean;
         };
         EntryDtoPagedResult: {
             items: components["schemas"]["EntryDto"][];

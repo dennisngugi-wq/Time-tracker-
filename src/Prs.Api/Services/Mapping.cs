@@ -18,7 +18,7 @@ public static class Mapping
         x.DurationMinutes, x.WorkMinutes, x.UnitType, x.TargetPerHour, x.UnitsCompleted,
         null, null, x.LowReason, x.Status, x.ReviewNote,
         x.CreatedBy == null ? null : x.CreatedBy.FullName, x.CreatedAt,
-        null, null, null, false);
+        null, null, null, false, x.Project.IsInternal);
 
     /// <summary>Fill in derived numbers with the shared ProductivityMath (after the DB query).</summary>
     public static EntryDto WithMath(this EntryDto d) => d with
@@ -33,6 +33,8 @@ public static class Mapping
     /// <summary>Idle/active/input seconds the agent recorded during this entry's own start-end window (clipped to it, so a device row only partly inside counts only its overlap).</summary>
     public static async Task<EntryDto> WithActivityAsync(this EntryDto d, PrsDbContext db, Clock clock)
     {
+        if (d.ProjectIsInternal) return d; // leave, breaks, meetings... - no computer activity to measure against
+
         var empTz = await db.Employees.Where(x => x.Id == d.EmployeeId).Select(x => x.TimeZone).FirstOrDefaultAsync();
         var tz = clock.TzOf(empTz);
         var startLocal = d.WorkDate.ToDateTime(d.StartTime);

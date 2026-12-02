@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Ban, Briefcase, Calendar, Check, FileClock, Gauge, Keyboard, LogIn, LogOut, Moon, Pencil, Search, Timer, Trash2, UserCircle2 } from 'lucide-react'
-import { api, type Audit, type Entry } from '../api/client'
+import { ArrowLeft, Ban, Briefcase, Calendar, Check, FileClock, FileX, Gauge, Keyboard, LogIn, LogOut, Moon, Pencil, Search, Timer, Trash2, UserCircle2 } from 'lucide-react'
+import { api, ApiError, type Audit, type Entry } from '../api/client'
 import type { components } from '../api/schema'
 import { Confirm, ErrorState, IconButton, Loading, StatusBadge, clsx, useToast } from '../components/ui'
 import { StatTile } from '../components/pmp'
@@ -17,6 +17,7 @@ const dmy = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
 const secs = (s: number) => fmtMinutes(Math.round(s / 60))
 const weekBefore = (d: string) => { const dt = new Date(`${d}T00:00:00`); dt.setDate(dt.getDate() - 6); return dt.toISOString().slice(0, 10) }
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+const pretty = (name: string) => name.replace(/_/g, ' ')
 
 const AUDIT_LABEL: Record<string, string> = {
   create: 'Created', update: 'Edited', delete: 'Deleted', approve: 'Approved', reject: 'Rejected', task_start: 'Started',
@@ -42,7 +43,7 @@ export default function EntryDetailPage() {
   const { data: day } = useQuery({
     queryKey: ['activity', e?.employeeId, e?.workDate],
     queryFn: () => api.get<Day>(`/api/activity/${e!.employeeId}/${e!.workDate}`),
-    enabled: !!e && e.status !== 'InProgress',
+    enabled: !!e && e.status !== 'InProgress' && !e.projectIsInternal,
   })
 
   const invalidate = () => ['entry', 'entries', 'entry-audit', 'pending-count', 'dashboard'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
@@ -58,6 +59,16 @@ export default function EntryDetailPage() {
   })
 
   if (isLoading) return <section className="card p-6"><Loading rows={8} /></section>
+  if (error instanceof ApiError && error.status === 404) return (
+    <section className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800"><FileX className="h-7 w-7" /></span>
+      <div>
+        <h1 className="text-base font-semibold text-slate-900 dark:text-white">This productivity entry doesn't exist</h1>
+        <p className="mt-1 text-sm text-slate-500">Entry #{id} isn't there anymore — it may have been deleted, or the link is out of date.</p>
+      </div>
+      <button onClick={() => nav('/productivity-entries')} className="btn-secondary mt-1"><ArrowLeft className="h-4 w-4" /> Back to Productivity Entries</button>
+    </section>
+  )
   if (error || !e) return <section className="card p-6"><ErrorState error={error} /></section>
 
   const reviewable = can('ApproveProductivity') && e.employeeId !== me?.id && e.status === 'Pending'
@@ -87,7 +98,7 @@ export default function EntryDetailPage() {
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Productivity entry · {e.employeeCode}</p>
                 <h1 className="mt-0.5 truncate text-lg font-semibold text-slate-900 dark:text-white">{e.employeeName}</h1>
-                <p className="mt-0.5 truncate text-sm text-slate-500">{e.projectName} · {e.taskName} · {e.subtaskName}</p>
+                <p className="mt-0.5 truncate text-sm text-slate-500">{pretty(e.projectName)} · {pretty(e.taskName)} · {pretty(e.subtaskName)}</p>
               </div>
             </div>
             <StatusBadge status={e.status} />
@@ -107,42 +118,46 @@ export default function EntryDetailPage() {
             </div>
           </div>
 
-          {/* ---------- Basic "what happened that day" - kept simple on purpose; full detail is an admin tool ---------- */}
-          <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">That day, on their computer</h2>
-              {me?.role === 'Admin' && (
-                <Link to={`/productivity/activity/${e.employeeId}/${e.workDate}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
-                  <Search className="h-3.5 w-3.5" /> Detailed logs (apps, sites, full timeline)
+          {/* ---------- Basic "what happened that day" - not applicable to leave/break/downtime entries ---------- */}
+          {!e.projectIsInternal && (
+            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">That day, on their computer</h2>
+                {me?.role === 'Admin' && (
+                  <Link to={`/productivity/activity/${e.employeeId}/${e.workDate}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
+                    <Search className="h-3.5 w-3.5" /> Detailed logs (apps, sites, full timeline)
+                  </Link>
+                )}
+              </div>
+              {!day ? (
+                <p className="mt-2 text-sm text-slate-400">No computer activity recorded for this day.</p>
+              ) : (
+                <div className="mt-2 grid grid-cols-3 gap-3 text-center text-sm">
+                  <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogIn className="h-3.5 w-3.5 text-emerald-600" />{clockTime(day.firstOnUtc)}</p><p className="text-xs text-slate-500">Started computer</p></div>
+                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{secs(day.workedSeconds ?? day.activeSeconds)}</p><p className="text-xs text-slate-500">Worked that day</p></div>
+                  <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogOut className="h-3.5 w-3.5 text-accent" />{clockTime(day.lastOffUtc)}</p><p className="text-xs text-slate-500">Turned off</p></div>
+                </div>
+              )}
+              {isSupervisor && (
+                <Link to={`/productivity/attendance?from=${weekBefore(e.workDate)}&to=${e.workDate}&q=${e.employeeCode}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
+                  Export this week's log as PDF
                 </Link>
               )}
             </div>
-            {!day ? (
-              <p className="mt-2 text-sm text-slate-400">No computer activity recorded for this day.</p>
-            ) : (
-              <div className="mt-2 grid grid-cols-3 gap-3 text-center text-sm">
-                <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogIn className="h-3.5 w-3.5 text-emerald-600" />{clockTime(day.firstOnUtc)}</p><p className="text-xs text-slate-500">Started computer</p></div>
-                <div><p className="font-semibold text-slate-800 dark:text-slate-100">{secs(day.workedSeconds ?? day.activeSeconds)}</p><p className="text-xs text-slate-500">Worked that day</p></div>
-                <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogOut className="h-3.5 w-3.5 text-accent" />{clockTime(day.lastOffUtc)}</p><p className="text-xs text-slate-500">Turned off</p></div>
-              </div>
-            )}
-            {isSupervisor && (
-              <Link to={`/productivity/attendance?from=${weekBefore(e.workDate)}&to=${e.workDate}&q=${e.employeeCode}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
-                Export this week's log as PDF
-              </Link>
-            )}
-          </div>
+          )}
 
           {/* ---------- Key numbers ---------- */}
-          <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-4">
+          <div className={clsx('grid grid-cols-2 gap-3 p-5', !e.projectIsInternal && 'sm:grid-cols-4')}>
             <StatTile label="Duration" value={hms(e.durationMinutes).slice(0, 5)} icon={<Timer />} tone="navy" />
             <StatTile label="Units completed" value={fmtNum(e.unitsCompleted)} sub={e.unitType} icon={<Briefcase />} tone="steel" />
-            <StatTile label="% of target" value={e.percentOfTarget != null ? `${Math.round(e.percentOfTarget)}%` : '—'} icon={<Gauge />} tone={e.percentOfTarget != null && e.percentOfTarget < 90 ? 'red' : 'green'} />
-            <StatTile label="Idle time" value={idlePct != null ? `${idlePct}%` : '—'} sub={e.hasDeviceData ? secs(e.idleSeconds ?? 0) : 'No device data'} icon={<Moon />} tone={idlePct != null && idlePct >= 40 ? 'amber' : 'steel'} />
+            {!e.projectIsInternal && <>
+              <StatTile label="% of target" value={e.percentOfTarget != null ? `${Math.round(e.percentOfTarget)}%` : '—'} icon={<Gauge />} tone={e.percentOfTarget != null && e.percentOfTarget < 90 ? 'red' : 'green'} />
+              <StatTile label="Idle time" value={idlePct != null ? `${idlePct}%` : '—'} sub={e.hasDeviceData ? secs(e.idleSeconds ?? 0) : 'No device data'} icon={<Moon />} tone={idlePct != null && idlePct >= 40 ? 'amber' : 'steel'} />
+            </>}
           </div>
 
           {/* ---------- Details ---------- */}
-          <div className="grid gap-x-8 border-t border-slate-100 px-5 py-4 sm:grid-cols-2 dark:border-slate-800">
+          <div className={clsx('grid gap-x-8 border-t border-slate-100 px-5 py-4 dark:border-slate-800', !e.projectIsInternal && 'sm:grid-cols-2')}>
             <div>
               <h2 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"><UserCircle2 className="h-3.5 w-3.5" /> Who &amp; when</h2>
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -151,19 +166,23 @@ export default function EntryDetailPage() {
                 <Row k="Entered by" v={e.createdBy ?? '—'} />
               </div>
             </div>
-            <div>
-              <h2 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"><Briefcase className="h-3.5 w-3.5" /> Output</h2>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                <Row k="Target / hour" v={e.targetPerHour ?? '—'} />
-                <Row k="Units / hour" v={fmtNum(e.unitsPerHour, 1)} />
-                {e.lowReason && <Row k="Reason for low productivity" v={<span className="max-w-[220px] text-right">{e.lowReason}</span>} />}
-                {e.reviewNote && <Row k="Reviewer note" v={<span className="max-w-[220px] text-right">{e.reviewNote}</span>} />}
+            {(!e.projectIsInternal || e.lowReason || e.reviewNote) && (
+              <div>
+                <h2 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"><Briefcase className="h-3.5 w-3.5" /> Output</h2>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {!e.projectIsInternal && <>
+                    <Row k="Target / hour" v={e.targetPerHour ?? '—'} />
+                    <Row k="Units / hour" v={fmtNum(e.unitsPerHour, 1)} />
+                  </>}
+                  {e.lowReason && <Row k="Reason for low productivity" v={<span className="max-w-[220px] text-right">{e.lowReason}</span>} />}
+                  {e.reviewNote && <Row k="Reviewer note" v={<span className="max-w-[220px] text-right">{e.reviewNote}</span>} />}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* ---------- Idle time breakdown, from the laptop agent for this exact window ---------- */}
-          {e.hasDeviceData && (
+          {!e.projectIsInternal && e.hasDeviceData && (
             <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
               <h2 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"><Moon className="h-3.5 w-3.5" /> Idle time during this entry</h2>
               <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">

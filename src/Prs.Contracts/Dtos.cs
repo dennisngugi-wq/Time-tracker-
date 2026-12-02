@@ -76,7 +76,9 @@ public record EntryDto(
     double? UnitsPerHour, double? PercentOfTarget, string? LowReason, EntryStatus Status, string? ReviewNote,
     string? CreatedBy, DateTime CreatedAt,
     /// <summary>Idle/active/keyboard-mouse seconds from the laptop agent during this entry's own time window. Null until a device reported anything for it; only filled in on the single-entry page, not the list.</summary>
-    int? IdleSeconds = null, int? ActiveSeconds = null, int? InputSeconds = null, bool HasDeviceData = false);
+    int? IdleSeconds = null, int? ActiveSeconds = null, int? InputSeconds = null, bool HasDeviceData = false,
+    /// <summary>True for non-production projects (Company Downtime: leave, breaks, meetings, training...). Target, device idle/active and day logs don't apply to these.</summary>
+    bool ProjectIsInternal = false);
 
 public record EntryUpsert(
     IReadOnlyList<int> EmployeeIds, int ProjectId, int TaskId, int SubtaskId, DateOnly WorkDate,
