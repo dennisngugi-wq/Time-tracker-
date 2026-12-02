@@ -5,7 +5,7 @@ import { Lock, Pencil, Tags, Unlock, Upload, UserPlus } from 'lucide-react'
 import { api, EMPLOYMENT_TONE, EMPLOYMENT_TYPES, ROLES, type CreatedEmployee, type Employee, type EmployeeUpsert, type EmploymentType, type Paged, type Role } from '../api/client'
 import { ImportPanel } from '../components/ImportPanel'
 import { useLookups } from '../components/pickers'
-import { Badge, Confirm, ErrorState, Field, Modal, Spinner, useToast } from '../components/ui'
+import { Badge, Confirm, ErrorState, Field, IconButton, Modal, Spinner, useToast } from '../components/ui'
 import { Pager, Panel, PmpTable, SearchPanel, useLiveSearch } from '../components/pmp'
 import { exportPdf } from '../lib/pdf'
 import { useAuth } from '../lib/auth'
@@ -13,7 +13,8 @@ import { firstName } from '../lib/format'
 import { PdfIcon, ExcelIcon } from '../components/FileIcons'
 import { Combobox } from '../components/Combobox'
 
-const blank: EmployeeUpsert = { code: '', fullName: '', email: '', department: '', position: '', role: 'Employee', supervisorId: null, timeZone: null, nightShift: false, employmentType: null }
+type EditForm = Omit<EmployeeUpsert, 'employmentType'> & { id?: number; employmentType: EmploymentType | null }
+const blank: EditForm = { code: '', fullName: '', email: '', department: '', position: '', role: 'Employee', supervisorId: null, timeZone: null, nightShift: false, employmentType: null }
 /** Where DDD teams work. "Automatic" = taken from the person's browser / laptop when they sign in. */
 const ZONES: [string, string][] = [
   ['Africa/Nairobi', 'Nairobi, Kenya (UTC+3)'], ['Africa/Kampala', 'Kampala, Uganda (UTC+3)'], ['Africa/Addis_Ababa', 'Addis Ababa, Ethiopia (UTC+3)'],
@@ -38,7 +39,7 @@ export default function EmployeesPage() {
   const [etype, setEtype] = useState('')
   const [bulk, setBulk] = useState<{ codes: string; type: EmploymentType; others: EmploymentType | '' } | null>(null)
   const [page, setPage] = useState(1)
-  const [edit, setEdit] = useState<(EmployeeUpsert & { id?: number }) | null>(null)
+  const [edit, setEdit] = useState<EditForm | null>(null)
   const [lockTarget, setLockTarget] = useState<Employee | null>(null)
   const [importing, setImporting] = useState(false)
 
@@ -133,7 +134,7 @@ export default function EmployeesPage() {
                 <div className="flex items-center justify-end gap-3">
                   {can('ManageRights') && e.id !== me?.id && <Link to={`/employee/${e.id}/rights`} className="text-xs font-semibold text-brand-600 dark:text-sky-400 hover:underline">Rights</Link>}
                   {can('ManageEmployees') && <Link to={`/employee/${e.id}/change-password`} className="text-xs font-semibold text-brand-600 dark:text-sky-400 hover:underline">Change password</Link>}
-                  {isAdmin && <button className="btn-ghost p-1.5" title="Edit" aria-label="Edit" onClick={() => setEdit({ id: e.id, code: e.code, fullName: e.fullName, email: e.email, department: e.department, position: e.position, role: e.role, supervisorId: e.supervisorId, timeZone: e.timeZone ?? null, nightShift: e.nightShift, employmentType: e.employmentType })}><Pencil className="h-4 w-4" /></button>}
+                  {isAdmin && <IconButton icon={Pencil} tone="brand" label="Edit" onClick={() => setEdit({ id: e.id, code: e.code, fullName: e.fullName, email: e.email, department: e.department, position: e.position, role: e.role, supervisorId: e.supervisorId, timeZone: e.timeZone ?? null, nightShift: e.nightShift, employmentType: e.employmentType })} />}
                 </div>) },
             ]} />
             {(data?.total ?? 0) > 0 && <Pager page={page} pageSize={25} total={data!.total} onPage={setPage} bottom />}

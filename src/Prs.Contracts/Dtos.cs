@@ -74,7 +74,9 @@ public record EntryDto(
     DateOnly WorkDate, TimeOnly StartTime, TimeOnly EndTime, int BreakMinutes, int TypingPracticeMinutes,
     int DurationMinutes, int WorkMinutes, UnitType UnitType, double? TargetPerHour, double UnitsCompleted,
     double? UnitsPerHour, double? PercentOfTarget, string? LowReason, EntryStatus Status, string? ReviewNote,
-    string? CreatedBy, DateTime CreatedAt);
+    string? CreatedBy, DateTime CreatedAt,
+    /// <summary>Idle/active/keyboard-mouse seconds from the laptop agent during this entry's own time window. Null until a device reported anything for it; only filled in on the single-entry page, not the list.</summary>
+    int? IdleSeconds = null, int? ActiveSeconds = null, int? InputSeconds = null, bool HasDeviceData = false);
 
 public record EntryUpsert(
     IReadOnlyList<int> EmployeeIds, int ProjectId, int TaskId, int SubtaskId, DateOnly WorkDate,

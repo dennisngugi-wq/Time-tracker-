@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Ban, Check, Pencil, PlusCircle, RotateCcw, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Ban, Check, Eye, Pencil, PlusCircle, RotateCcw, X } from 'lucide-react'
 import { api, type Entry, type EntryList } from '../api/client'
 import { EditRunningTask } from '../components/CurrentTask'
 import { Combobox } from '../components/Combobox'
 import { DatePicker } from '../components/DatePicker'
 import { useLookups } from '../components/pickers'
-import { Badge, Confirm, Empty, ErrorState, Field, Loading, Modal, PctBar, StatusBadge, clsx, useToast, Spinner } from '../components/ui'
+import { Badge, Confirm, Empty, ErrorState, Field, IconButton, Loading, StatusBadge, clsx, useToast, Spinner } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { fmtNum, fmtPct } from '../lib/format'
 import { exportPdf } from '../lib/pdf'
@@ -34,8 +34,6 @@ export function EntriesTable({ mode = 'all' }: { mode?: 'all' | 'approvals' }) {
   const [pageSize, setPageSize] = useState(25)
   const [sort, setSort] = useState('-workDate')
   const [selected, setSelected] = useState<number[]>([])
-  const [open, setOpen] = useState<Entry | null>(null)
-  const [del, setDel] = useState<Entry | null>(null)
   const [reject, setReject] = useState<number[] | null>(null)
   const [note, setNote] = useState('')
 
@@ -49,25 +47,20 @@ export function EntriesTable({ mode = 'all' }: { mode?: 'all' | 'approvals' }) {
   const invalidate = () => ['entries', 'pending-count', 'dashboard'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
   const review = useMutation({
     mutationFn: (b: { ids: number[]; action: 'Approve' | 'Reject'; note?: string }) => api.post<{ updated: number }>('/api/entries/review', b),
-    onSuccess: (r, v) => { toast.success(`${r.updated} ${r.updated === 1 ? 'entry' : 'entries'} ${v.action === 'Approve' ? 'approved' : 'rejected'}`); setSelected([]); setReject(null); setNote(''); setOpen(null); invalidate() },
-    onError: toast.error,
-  })
-  const remove = useMutation({
-    mutationFn: (id: number) => api.del(`/api/entries/${id}`),
-    onSuccess: () => { toast.success('Entry deleted'); setDel(null); setOpen(null); invalidate() },
+    onSuccess: (r, v) => { toast.success(`${r.updated} ${r.updated === 1 ? 'entry' : 'entries'} ${v.action === 'Approve' ? 'approved' : 'rejected'}`); setSelected([]); setReject(null); setNote(''); invalidate() },
     onError: toast.error,
   })
 
+  // InProgress rows are today's running work, not a saved entry yet - there is no detail page for them.
+  const openRow = (e: Entry) => { if (e.status !== 'InProgress') nav(`/productivity-entries/${e.id}`) }
   const RowActions = ({ e }: { e: Entry }) => (
-    <span className="flex items-center gap-0.5">
+    <span className="flex items-center gap-1">
+      {e.status !== 'InProgress' && <IconButton icon={Eye} tone="green" label="View" onClick={() => nav(`/productivity-entries/${e.id}`)} />}
+      {canFix(e) && <IconButton icon={Pencil} tone="brand" label="Edit task in progress" onClick={(ev) => { ev.stopPropagation(); setFix(e) }} />}
+      {canEdit(e) && <IconButton icon={Pencil} tone="brand" label="Update" onClick={() => nav(`/productivity-entries/${e.id}/update`)} />}
       {reviewable(e) && <>
-        <button className="rounded p-1 text-emerald-600 hover:bg-emerald-50" title="Approve" aria-label="Approve entry" onClick={() => review.mutate({ ids: [e.id], action: 'Approve' })}><Check className="h-4 w-4" /></button>
-        <button className="rounded p-1 text-amber-600 hover:bg-amber-50" title="Reject" aria-label="Reject entry" onClick={() => setReject([e.id])}><Ban className="h-4 w-4" /></button>
-      </>}
-      {canFix(e) && <button className="rounded p-1 text-brand-600 dark:text-sky-400 hover:bg-brand-50" title="Edit task in progress" aria-label="Edit task in progress" onClick={(ev) => { ev.stopPropagation(); setFix(e) }}><Pencil className="h-3.5 w-3.5" /></button>}
-      {canEdit(e) && <>
-        <button className="rounded p-1 text-brand-600 dark:text-sky-400 hover:bg-brand-50" title="Update" aria-label="Update entry" onClick={() => nav(`/productivity-entries/${e.id}/update`)}><Pencil className="h-3.5 w-3.5" /></button>
-        <button className="rounded p-1 text-accent hover:bg-red-50" title="Delete" aria-label="Delete entry" onClick={() => setDel(e)}><X className="h-4 w-4" /></button>
+        <IconButton icon={Check} tone="green" label="Approve" onClick={() => review.mutate({ ids: [e.id], action: 'Approve' })} />
+        <IconButton icon={Ban} tone="amber" label="Reject" onClick={() => setReject([e.id])} />
       </>}
     </span>
   )
@@ -155,7 +148,7 @@ export function EntriesTable({ mode = 'all' }: { mode?: 'all' | 'approvals' }) {
             {isLoading && <li><Loading rows={5} /></li>}
             {!isLoading && items.length === 0 && <li><Empty title={approvals ? 'Nothing waiting for approval.' : 'No results found.'} /></li>}
             {items.map((e) => (
-              <li key={e.id} className="space-y-1.5 px-4 py-3" onClick={() => setOpen(e)}>
+              <li key={e.id} className="space-y-1.5 px-4 py-3" onClick={() => openRow(e)}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-900 dark:text-white">{e.employeeName} <span className="text-xs font-normal text-slate-500">{e.employeeCode}</span></p>
@@ -199,7 +192,7 @@ export function EntriesTable({ mode = 'all' }: { mode?: 'all' | 'approvals' }) {
                   </td></tr>
                 )}
                 {items.map((e) => (
-                  <tr key={e.id} onClick={() => setOpen(e)}
+                  <tr key={e.id} onClick={() => openRow(e)}
                     className={clsx('cursor-pointer', selected.includes(e.id) && '!bg-brand-100/60')}>
                     {showChecks && <td className="px-3 py-2" onClick={(ev) => ev.stopPropagation()}>{reviewable(e) && <input type="checkbox" aria-label="Select entry" checked={selected.includes(e.id)} onChange={() => setSelected((s) => s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id])} />}</td>}
                     <td className="px-2 py-2" onClick={(ev) => ev.stopPropagation()}><RowActions e={e} /></td>
@@ -226,40 +219,6 @@ export function EntriesTable({ mode = 'all' }: { mode?: 'all' | 'approvals' }) {
       {fix && <EditRunningTask taskId={-fix.id} who={fix.employeeId === me?.id ? undefined : fix.employeeName}
         initial={{ projectId: fix.projectId, taskId: fix.taskId, subtaskId: fix.subtaskId }} start={fix.startTime.slice(0, 5)}
         onClose={() => { setFix(null); invalidate() }} />}
-      {/* ---------- Entry details ---------- */}
-      <Modal open={!!open} onClose={() => setOpen(null)} title="Productivity entry" wide footer={open && <>
-        {reviewable(open) && <>
-          <button className="btn-secondary" onClick={() => setReject([open.id])}><X className="h-4 w-4" /> Reject</button>
-          <button className="btn-primary" onClick={() => review.mutate({ ids: [open.id], action: 'Approve' })}><Check className="h-4 w-4" /> Approve</button>
-        </>}
-        {canFix(open) && <button className="btn-primary" onClick={() => { setFix(open); setOpen(null) }}><Pencil className="h-4 w-4" /> Edit</button>}
-        {canEdit(open) && <>
-          <button className="btn-secondary text-accent" onClick={() => setDel(open)}><Trash2 className="h-4 w-4" /> Delete</button>
-          <button className="btn-primary" onClick={() => nav(`/productivity-entries/${open.id}/update`)}><Pencil className="h-4 w-4" /> Edit</button>
-        </>}
-      </>}>
-        {open && (
-          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-            {([
-              ['Project Name', open.projectName], ['Task Name', open.taskName], ['SubTask Name', open.subtaskName],
-              ['Employee', `${open.employeeName} (${open.employeeCode})`], ['Date', dmy(open.workDate)],
-              ['Start – End', `${open.startTime} – ${open.endTime}`], ['Duration', hms(open.durationMinutes)],
-              ['Break / Typing practice', `${open.breakMinutes} min / ${open.typingPracticeMinutes} min`],
-              ['Unit Type', open.unitType], ['Units Completed', fmtNum(open.unitsCompleted)],
-              ['Target Productivity (per hour)', open.targetPerHour ?? '—'], ['Units per hour', fmtNum(open.unitsPerHour, 1)],
-              ['Reason For Low Productivity', open.lowReason ?? '—'], ['Entered by', open.createdBy ?? '—'],
-            ] as [string, React.ReactNode][]).map(([k, v]) => (
-              <div key={k}><dt className="text-xs font-semibold text-slate-500">{k}</dt><dd className="mt-0.5 text-slate-900 dark:text-slate-100">{v}</dd></div>
-            ))}
-            <div><dt className="text-xs font-semibold text-slate-500">% of target</dt><dd className="mt-1"><PctBar value={open.percentOfTarget} /></dd></div>
-            <div><dt className="text-xs font-semibold text-slate-500">Status</dt><dd className="mt-1"><StatusBadge status={open.status} />{open.reviewNote && <span className="ml-2 text-xs text-slate-500">{open.reviewNote}</span>}</dd></div>
-          </dl>
-        )}
-      </Modal>
-
-      <Confirm open={!!del} title="Delete this entry?" danger confirmLabel="Delete entry" busy={remove.isPending}
-        message={del && <>This removes {del.employeeName}'s entry for <b>{del.taskName}</b> on {dmy(del.workDate)}. The deletion is recorded in the audit log.</>}
-        onConfirm={() => del && remove.mutate(del.id)} onClose={() => setDel(null)} />
       <Confirm open={!!reject} title={`Reject ${reject?.length ?? 0} ${reject?.length === 1 ? 'entry' : 'entries'}?`} confirmLabel="Reject" danger busy={review.isPending}
         message="The employee will see your reason and can correct and resubmit."
         onConfirm={() => reject && review.mutate({ ids: reject, action: 'Reject', note })} onClose={() => setReject(null)}>

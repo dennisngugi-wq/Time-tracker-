@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Check, KeyRound, Lock, Save } from 'lucide-react'
+import { BellRing, Check, KeyRound, Lock, Save } from 'lucide-react'
 import { api, ApiError, EMPLOYMENT_TONE, type Me } from '../api/client'
 import { Badge, Field, Spinner } from '../components/ui'
 import { useAuth } from '../lib/auth'
 
 /** My profile: I edit my own name and email. Position, account type and employee type are set by an admin. */
 export default function AccountProfilePage() {
-  const { me, setMe } = useAuth()
+  const { me, setMe, can } = useAuth()
+  // Shares the 'pending-count' cache key with the sidebar badge, so this never double-fetches.
+  const { data: pending } = useQuery({
+    queryKey: ['pending-count'],
+    queryFn: () => api.get<{ totals: { count: number } }>('/api/entries', { status: 'Pending', pageSize: 1 }),
+    enabled: can('ApproveProductivity'), refetchInterval: 60_000,
+  })
+  const pendingCount = pending?.totals.count ?? 0
   const [name, setName] = useState(me?.fullName ?? '')
   const [email, setEmail] = useState(me?.email ?? '')
   const [saved, setSaved] = useState(false)
@@ -23,6 +30,16 @@ export default function AccountProfilePage() {
   const etype = me.employmentType
 
   return (
+    <div className="mx-auto max-w-xl space-y-4">
+      {pendingCount > 0 && (
+        <Link to="/productivity-entries/approvals" className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 shadow-sm transition hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"><BellRing className="h-4 w-4" /></span>
+          <span>
+            <b className="font-semibold">{pendingCount}</b> {pendingCount === 1 ? 'productivity entry has' : 'productivity entries have'} not been reviewed yet.
+            <span className="ml-1 underline underline-offset-2">Please review {pendingCount === 1 ? 'it' : 'them'}.</span>
+          </span>
+        </Link>
+      )}
     <section className="card mx-auto max-w-xl overflow-hidden">
       <div className="flex flex-col items-center bg-gradient-to-br from-brand-700 via-brand-600 to-[#1F2B50] px-6 pb-6 pt-8 text-center text-white">
         <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-2xl font-semibold text-brand-700 shadow-lg ring-4 ring-white/30">{initials}</span>
@@ -50,6 +67,7 @@ export default function AccountProfilePage() {
         </div>
       </form>
     </section>
+    </div>
   )
 }
 

@@ -633,6 +633,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/audit/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StringListStringList<>f__AnonymousType45"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/audit": {
         parameters: {
             query?: never;
@@ -645,6 +680,9 @@ export interface paths {
                 query?: {
                     entity?: string;
                     action?: string;
+                    q?: string;
+                    from?: string;
+                    to?: string;
                     page?: number;
                     pageSize?: number;
                 };
@@ -772,6 +810,80 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MyProfile"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordResetAsk"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1192,9 +1304,11 @@ export interface paths {
                     department?: string;
                     active?: boolean;
                     supervisorId?: number;
+                    employmentType?: string;
                     page?: number;
                     pageSize?: number;
                     format?: string;
+                    sort?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1376,6 +1490,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/employees/role-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RoleChange"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BulkRoleChange"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/last-seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    ids: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/employees/{id}/rights": {
         parameters: {
             query?: never;
@@ -1476,6 +1734,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/employees/employment-type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmploymentTypeBulk"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/employees/departments": {
         parameters: {
             query?: never;
@@ -1505,6 +1800,189 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SampleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PasswordRequestDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-requests/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Int32<>f__AnonymousType39"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-requests/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-requests/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1763,6 +2241,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/entries/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/entries/review": {
         parameters: {
             query?: never;
@@ -1782,48 +2295,6 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": components["schemas"]["ReviewRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/entries/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: {
-                    dryRun?: boolean;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "multipart/form-data": {
-                        /** Format: binary */
-                        file: string;
-                    };
                 };
             };
             responses: {
@@ -2037,6 +2508,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/unit-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/tasks/{taskId}/subtasks": {
         parameters: {
             query?: never;
@@ -2109,7 +2613,26 @@ export interface paths {
             };
         };
         post?: never;
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2168,6 +2691,8 @@ export interface paths {
                     status?: components["schemas"]["EntryStatus"];
                     department?: string;
                     format?: string;
+                    projectIds?: string;
+                    client?: string;
                 };
                 header?: never;
                 path?: never;
@@ -2581,7 +3106,7 @@ export interface components {
             endDate: string | null;
             isCurrent: boolean;
             assignedBy: string | null;
-            employmentType: components["schemas"]["EmploymentType"] | null;
+            employmentType: components["schemas"]["EmploymentType"];
         };
         AuditDto: {
             /** Format: int32 */
@@ -2632,6 +3157,10 @@ export interface components {
             /** Format: int32 */
             breakSecondsToday: number;
             reasons: string[];
+        };
+        BulkRoleChange: {
+            employeeIds: number[];
+            role: components["schemas"]["Role"];
         };
         ChangePasswordRequest: {
             currentPassword: string;
@@ -2729,7 +3258,7 @@ export interface components {
             createdAt: string;
             timeZone: string | null;
             nightShift: boolean;
-            employmentType: components["schemas"]["EmploymentType"] | null;
+            employmentType: components["schemas"]["EmploymentType"];
         };
         EmployeeUpsert: {
             code: string;
@@ -2742,21 +3271,14 @@ export interface components {
             supervisorId: number | null;
             timeZone: string | null;
             nightShift: boolean | null;
-            employmentType: components["schemas"]["EmploymentType"] | null;
+            employmentType: components["schemas"]["EmploymentType"];
         };
         /** @enum {string} */
         EmploymentType: "FTE" | "Consultant" | "Contractor";
         EmploymentTypeBulk: {
             codes: string[];
             type: components["schemas"]["EmploymentType"];
-            othersType?: components["schemas"]["EmploymentType"] | null;
-        };
-        EmploymentTypeBulkResult: {
-            /** Format: int32 */
-            updated: number;
-            /** Format: int32 */
-            othersUpdated: number;
-            unknownCodes: string[];
+            othersType: components["schemas"]["EmploymentType"];
         };
         EndAssignmentRequest: {
             /** Format: date */
@@ -2801,7 +3323,7 @@ export interface components {
             durationMinutes: number;
             /** Format: int32 */
             workMinutes: number;
-            unitType: components["schemas"]["UnitType"];
+            unitType: string;
             /** Format: double */
             targetPerHour: number | null;
             /** Format: double */
@@ -2816,6 +3338,13 @@ export interface components {
             createdBy: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int32 */
+            idleSeconds: number | null;
+            /** Format: int32 */
+            activeSeconds: number | null;
+            /** Format: int32 */
+            inputSeconds: number | null;
+            hasDeviceData: boolean;
         };
         EntryDtoPagedResult: {
             items: components["schemas"]["EntryDto"][];
@@ -2891,7 +3420,7 @@ export interface components {
             unitsCompleted: number;
             lowReason: string | null;
             /** Format: double */
-            targetPerHour?: number | null;
+            targetPerHour: number | null;
         };
         HourBucket: {
             /** Format: int32 */
@@ -2910,6 +3439,10 @@ export interface components {
             /** Format: int32 */
             failed: number;
             rows: components["schemas"]["RowResult"][];
+        };
+        "Int32<>f__AnonymousType39": {
+            /** Format: int32 */
+            open: number;
         };
         Kpis: {
             /** Format: double */
@@ -2931,7 +3464,7 @@ export interface components {
         LoginRequest: {
             code: string;
             password: string;
-            remember?: boolean;
+            remember: boolean;
         };
         LookupEmployee: {
             /** Format: int32 */
@@ -2939,7 +3472,7 @@ export interface components {
             code: string;
             fullName: string;
             department: string | null;
-            employmentType: components["schemas"]["EmploymentType"] | null;
+            employmentType: components["schemas"]["EmploymentType"];
         };
         LookupProject: {
             /** Format: int32 */
@@ -2948,7 +3481,7 @@ export interface components {
             code: string | null;
             isInternal: boolean;
             tasks: components["schemas"]["LookupTask"][];
-            client?: string | null;
+            client: string | null;
         };
         LookupSubtask: {
             /** Format: int32 */
@@ -2961,7 +3494,7 @@ export interface components {
             /** Format: int32 */
             id: number;
             name: string;
-            unitType: components["schemas"]["UnitType"];
+            unitType: string;
             /** Format: double */
             targetPerHour: number | null;
             subtasks: components["schemas"]["LookupSubtask"][];
@@ -2982,9 +3515,33 @@ export interface components {
             permissions: components["schemas"]["Permission"][];
             projectIds: number[];
             timeZone: string | null;
-            employmentType?: components["schemas"]["EmploymentType"] | null;
-            email?: string | null;
-            position?: string | null;
+            employmentType: components["schemas"]["EmploymentType"];
+            email: string | null;
+            position: string | null;
+        };
+        MyProfile: {
+            fullName: string;
+            email: string | null;
+        };
+        PasswordRequestDto: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            employeeId: number;
+            code: string;
+            fullName: string;
+            email: string | null;
+            message: string;
+            /** Format: date-time */
+            createdUtc: string;
+            status: string;
+            handledBy: string | null;
+            /** Format: date-time */
+            handledUtc: string | null;
+        };
+        PasswordResetAsk: {
+            identifier: string;
+            message: string;
         };
         PauseRequest: {
             reason: string | null;
@@ -3081,12 +3638,25 @@ export interface components {
         };
         /** @enum {string} */
         Role: "Employee" | "Supervisor" | "Admin";
+        RoleChange: {
+            role: components["schemas"]["Role"];
+        };
         RowResult: {
             /** Format: int32 */
             row: number;
             ok: boolean;
             error: string | null;
             warnings: string[];
+        };
+        SampleColumn: {
+            name: string;
+            example: string | null;
+        };
+        SampleRequest: {
+            format: string;
+            table: string | null;
+            fileName: string | null;
+            columns: components["schemas"]["SampleColumn"][];
         };
         SetPasswordRequest: {
             newPassword: string;
@@ -3102,6 +3672,10 @@ export interface components {
             /** Format: int32 */
             inputSeconds: number;
             site: string | null;
+        };
+        "StringListStringList<>f__AnonymousType45": {
+            actions: string[] | null;
+            entities: string[] | null;
         };
         SubtaskDto: {
             /** Format: int32 */
@@ -3125,7 +3699,7 @@ export interface components {
             /** Format: int32 */
             projectId: number;
             name: string;
-            unitType: components["schemas"]["UnitType"];
+            unitType: string;
             /** Format: double */
             targetPerHour: number | null;
             isActive: boolean;
@@ -3164,7 +3738,7 @@ export interface components {
             /** Format: int32 */
             subtaskId: number | null;
             subtaskName: string | null;
-            unitType: components["schemas"]["UnitType"];
+            unitType: string | null;
             status: string;
             endedBy: string | null;
             /** Format: int32 */
@@ -3183,7 +3757,7 @@ export interface components {
         };
         TaskUpsert: {
             name: string;
-            unitType: components["schemas"]["UnitType"];
+            unitType: string;
             /** Format: double */
             targetPerHour: number | null;
             isActive: boolean;
@@ -3254,9 +3828,6 @@ export interface components {
             /** Format: int32 */
             entries: number;
         };
-        /** @enum {string} */
-        /** Built-in: Hour, FTE, Record, Image, Page, Kchar, Book, Frame, Link, Other; admins can add their own. */
-        UnitType: string;
         UsageRow: {
             name: string;
             category: string;

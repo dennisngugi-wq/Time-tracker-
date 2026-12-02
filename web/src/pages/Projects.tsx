@@ -5,7 +5,7 @@ import { ArrowLeft, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Pager, Panel, PmpTable, SearchPanel, paginate, useLiveSearch } from '../components/pmp'
 import { exportPdf } from '../lib/pdf'
 import { api, UNIT_TYPES, type Project, type ProjectDetail, type ProjectUpsert, type Task, type TaskUpsert } from '../api/client'
-import { Badge, Confirm, ErrorState, Field, Loading, Modal, Spinner, useToast } from '../components/ui'
+import { Badge, Confirm, ErrorState, Field, IconButton, Loading, Modal, Spinner, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { Combobox } from '../components/Combobox'
 import { PdfIcon } from '../components/FileIcons'
@@ -162,7 +162,7 @@ export function ProjectDetailPage() {
               {isAdmin && <button className="rounded-md border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-brand-500 hover:text-brand-600" onClick={() => setSubForm({ taskId: t.id, name: '', isActive: true, targetPerHour: null })}>+ Subtask</button>}
             </div>) },
           { key: 'st', header: 'Status', render: (t) => t.isActive ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge> },
-          { key: 'e', header: '', align: 'right', render: (t) => isAdmin && <button className="btn-ghost p-1.5" aria-label="Update task" onClick={() => setTaskForm({ id: t.id, name: t.name, unitType: t.unitType, targetPerHour: t.targetPerHour, isActive: t.isActive, subs: t.subtasks.map((st) => ({ id: st.id, name: st.name, isActive: st.isActive, targetPerHour: st.targetPerHour ?? null, saved: st.targetPerHour ?? null })) })}><Pencil className="h-4 w-4" /></button> },
+          { key: 'e', header: '', align: 'right', render: (t) => isAdmin && <IconButton icon={Pencil} tone="brand" label="Update task" onClick={() => setTaskForm({ id: t.id, name: t.name, unitType: t.unitType, targetPerHour: t.targetPerHour, isActive: t.isActive, subs: t.subtasks.map((st) => ({ id: st.id, name: st.name, isActive: st.isActive, targetPerHour: st.targetPerHour ?? null, saved: st.targetPerHour ?? null })) })} /> },
         ]} />
       </Panel>
 

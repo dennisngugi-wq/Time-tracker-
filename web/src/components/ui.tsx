@@ -141,6 +141,27 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={tone}>{status}</Badge>
 }
 
+const ICON_TONES = {
+  slate: 'bg-slate-500 hover:bg-slate-600',
+  brand: 'bg-brand-600 hover:bg-brand-700',
+  green: 'bg-emerald-600 hover:bg-emerald-700',
+  amber: 'bg-amber-500 hover:bg-amber-600',
+  red: 'bg-accent hover:bg-red-700',
+} as const
+
+/** A small, solid colour-filled action button for a table row (view, edit, approve, reject...) — one consistent look everywhere instead of a bare hover icon. */
+export function IconButton({ icon: Icon, label, tone = 'slate', onClick, disabled, className }: {
+  icon: React.ComponentType<{ className?: string }>; label: string; tone?: keyof typeof ICON_TONES
+  onClick?: (e: React.MouseEvent) => void; disabled?: boolean; className?: string
+}) {
+  return (
+    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick}
+      className={clsx('inline-flex h-7 w-7 items-center justify-center rounded-md text-white shadow-sm transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40', ICON_TONES[tone], className)}>
+      <Icon className="h-3.5 w-3.5" />
+    </button>
+  )
+}
+
 /** Spinning icon shown whenever something is loading or a button is busy. */
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 aria-hidden className={clsx('h-4 w-4 shrink-0 animate-spin', className)} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { RotateCcw } from 'lucide-react'
 import { api, type ReportRow } from '../api/client'
@@ -27,7 +28,13 @@ const METRIC: Record<Metric, { name: string; fmt: (v: number) => string }> = {
 export default function ReportsPage() {
   const { isSupervisor } = useAuth()
   const { data: lookups } = useLookups()
-  const init: Filters = { from: startOfMonth(), to: today(), projectIds: [], client: '', taskId: '', employeeId: '', department: '', groupBy: isSupervisor ? 'Employee' : 'Date' }
+  // Deep-linked from an employee's own page, e.g. "see their last month" - ?employeeId=123&from=...&to=...
+  const [sp] = useSearchParams()
+  const linkedEmployeeId = sp.get('employeeId')
+  const init: Filters = {
+    from: sp.get('from') || startOfMonth(), to: sp.get('to') || today(), projectIds: [], client: '',
+    taskId: '', employeeId: linkedEmployeeId ? Number(linkedEmployeeId) : '', department: '', groupBy: linkedEmployeeId ? 'Date' : isSupervisor ? 'Employee' : 'Date',
+  }
   const [draft, setDraft] = useState<Filters>(init)
   const [f, setF] = useState<Filters>(init)
   const params = { from: f.from, to: f.to, projectIds: f.projectIds.join(','), client: f.client, taskId: f.taskId, employeeId: f.employeeId, department: f.department, groupBy: f.groupBy }

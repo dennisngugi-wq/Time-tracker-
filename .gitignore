@@ -4,6 +4,7 @@ bin/
 obj/
 node_modules/
 dist/
+*.tsbuildinfo
 *.db
 .venv/
 data/

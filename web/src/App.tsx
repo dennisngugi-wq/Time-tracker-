@@ -9,6 +9,7 @@ import DashboardPage from './pages/Dashboard'
 import EmployeesPage from './pages/Employees'
 import EntriesPage, { ApprovalsPage } from './pages/Entries'
 import EntryEditor from './pages/EntryEditor'
+import EntryDetailPage from './pages/EntryDetail'
 import { AuditPage } from './pages/Misc'
 import ProjectsPage, { ProjectDetailPage } from './pages/Projects'
 import ReportsPage from './pages/Reports'
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="productivity/activity/:employeeId/:date" element={<ActivityDayPage />} />
         <Route path="productivity-entries" element={<EntriesPage />} />
         <Route path="productivity-entries/create" element={need(can('CreateForOthers') || (me.allowSelfEntry && can('CreateProductivity')), <EntryEditor />)} />
+        <Route path="productivity-entries/:id" element={<EntryDetailPage />} />
         <Route path="productivity-entries/:id/update" element={need(me.role === 'Admin', <EntryEditor />)} />
         <Route path="productivity-entries/approvals" element={need(can('ApproveProductivity'), <ApprovalsPage />)} />
         <Route path="reports" element={need(can('ViewReports'), <ReportsPage />)} />

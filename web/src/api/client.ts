@@ -3,7 +3,7 @@ import type { components } from './schema'
 
 type S = components['schemas']
 export type Role = S['Role']
-export type UnitType = S['UnitType']
+export type UnitType = string // admins can add their own unit types (Projects page), so the API sends/accepts plain text, not a closed enum
 export type EmploymentType = S['EmploymentType']
 export const EMPLOYMENT_TYPES: EmploymentType[] = ['FTE', 'Consultant', 'Contractor']
 export const EMPLOYMENT_TONE = { FTE: 'slate', Consultant: 'violet', Contractor: 'amber' } as const

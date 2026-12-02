@@ -78,11 +78,23 @@ public static class EntryEndpoints
             return Results.Ok(new EntryListDto(new PagedResult<EntryDto>(items, totals.Count, page, pageSize), totals));
         });
 
-        g.MapGet("/{id:int}", async (int id, PrsDbContext db, CurrentUser me) =>
+        g.MapGet("/{id:int}", async (int id, PrsDbContext db, CurrentUser me, Clock clock) =>
         {
             var e = await db.Entries.Where(x => x.Id == id).Select(Mapping.EntryProjection).FirstOrDefaultAsync();
             if (e is null || !await me.CanSeeAsync(e.EmployeeId)) return Results.NotFound();
-            return Results.Ok(e.WithMath());
+            return Results.Ok(await e.WithMath().WithActivityAsync(db, clock));
+        });
+
+        // This entry's own history (created / edited / approved / rejected / deleted) - same visibility rule as the entry itself,
+        // not the full Audit Log permission, so the person it belongs to can see it too.
+        g.MapGet("/{id:int}/audit", async (int id, PrsDbContext db, CurrentUser me) =>
+        {
+            var e = await db.Entries.Where(x => x.Id == id).Select(x => new { x.Id, x.EmployeeId }).FirstOrDefaultAsync();
+            if (e is null || !await me.CanSeeAsync(e.EmployeeId)) return Results.NotFound();
+            var rows = await db.AuditLogs.Where(a => a.Entity == "entry" && a.EntityId == id).OrderByDescending(a => a.Id)
+                .Select(a => new AuditDto(a.Id, a.At, a.Actor == null ? "system" : a.Actor.Code + " " + a.Actor.FullName,
+                    a.Action, a.Entity, a.EntityId, a.Detail)).ToListAsync();
+            return Results.Ok(rows);
         });
 
         g.MapPost("/", async (EntryUpsert req, EntryService svc) => Results.Ok(await svc.CreateAsync(req)));
