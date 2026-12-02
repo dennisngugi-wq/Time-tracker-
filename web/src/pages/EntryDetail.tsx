@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Ban, BarChart3, Briefcase, Calendar, Check, FileClock, Gauge, History, Keyboard, Moon, Pencil, Timer, Trash2, UserCircle2 } from 'lucide-react'
+import { ArrowLeft, Ban, Briefcase, Calendar, Check, FileClock, Gauge, Keyboard, LogIn, LogOut, Moon, Pencil, Search, Timer, Trash2, UserCircle2 } from 'lucide-react'
 import { api, type Audit, type Entry } from '../api/client'
+import type { components } from '../api/schema'
 import { Confirm, ErrorState, IconButton, Loading, StatusBadge, clsx, useToast } from '../components/ui'
 import { StatTile } from '../components/pmp'
 import { useAuth } from '../lib/auth'
 import { fmtDateTime, fmtMinutes, fmtNum } from '../lib/format'
 
+type Day = components['schemas']['DayAnalysisDto']
+const clockTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '—')
+
 const hms = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}:00`
 const dmy = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
 const secs = (s: number) => fmtMinutes(Math.round(s / 60))
+const weekBefore = (d: string) => { const dt = new Date(`${d}T00:00:00`); dt.setDate(dt.getDate() - 6); return dt.toISOString().slice(0, 10) }
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
 const AUDIT_LABEL: Record<string, string> = {
@@ -26,13 +31,19 @@ export default function EntryDetailPage() {
   const nav = useNavigate()
   const toast = useToast()
   const qc = useQueryClient()
-  const { me, can } = useAuth()
+  const { me, can, isSupervisor } = useAuth()
   const [del, setDel] = useState(false)
   const [reject, setReject] = useState(false)
   const [note, setNote] = useState('')
 
   const { data: e, isLoading, error } = useQuery({ queryKey: ['entry', id], queryFn: () => api.get<Entry>(`/api/entries/${id}`) })
   const { data: audit } = useQuery({ queryKey: ['entry-audit', id], queryFn: () => api.get<Audit[]>(`/api/entries/${id}/audit`), enabled: !!e })
+  // Basic "what happened that day" - same source the desktop app reads, so the numbers always agree.
+  const { data: day } = useQuery({
+    queryKey: ['activity', e?.employeeId, e?.workDate],
+    queryFn: () => api.get<Day>(`/api/activity/${e!.employeeId}/${e!.workDate}`),
+    enabled: !!e && e.status !== 'InProgress',
+  })
 
   const invalidate = () => ['entry', 'entries', 'entry-audit', 'pending-count', 'dashboard'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
   const review = useMutation({
@@ -96,14 +107,30 @@ export default function EntryDetailPage() {
             </div>
           </div>
 
-          {/* ---------- Where the logs for this person and day live ---------- */}
-          <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
-            <Link to={`/productivity/activity/${e.employeeId}/${e.workDate}`} className="btn-secondary py-1.5 text-xs">
-              <History className="h-3.5 w-3.5" /> What {e.employeeName.split(' ')[0]} did that day (apps, sites, computer timeline)
-            </Link>
-            {can('ViewReports') && <Link to={`/reports?employeeId=${e.employeeId}`} className="btn-secondary py-1.5 text-xs">
-              <BarChart3 className="h-3.5 w-3.5" /> Their history by week / month / custom range
-            </Link>}
+          {/* ---------- Basic "what happened that day" - kept simple on purpose; full detail is an admin tool ---------- */}
+          <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">That day, on their computer</h2>
+              {me?.role === 'Admin' && (
+                <Link to={`/productivity/activity/${e.employeeId}/${e.workDate}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
+                  <Search className="h-3.5 w-3.5" /> Detailed logs (apps, sites, full timeline)
+                </Link>
+              )}
+            </div>
+            {!day ? (
+              <p className="mt-2 text-sm text-slate-400">No computer activity recorded for this day.</p>
+            ) : (
+              <div className="mt-2 grid grid-cols-3 gap-3 text-center text-sm">
+                <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogIn className="h-3.5 w-3.5 text-emerald-600" />{clockTime(day.firstOnUtc)}</p><p className="text-xs text-slate-500">Started computer</p></div>
+                <div><p className="font-semibold text-slate-800 dark:text-slate-100">{secs(day.workedSeconds ?? day.activeSeconds)}</p><p className="text-xs text-slate-500">Worked that day</p></div>
+                <div><p className="flex items-center justify-center gap-1 font-semibold text-slate-800 dark:text-slate-100"><LogOut className="h-3.5 w-3.5 text-accent" />{clockTime(day.lastOffUtc)}</p><p className="text-xs text-slate-500">Turned off</p></div>
+              </div>
+            )}
+            {isSupervisor && (
+              <Link to={`/productivity/attendance?from=${weekBefore(e.workDate)}&to=${e.workDate}&q=${e.employeeCode}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-sky-400">
+                Export this week's log as PDF
+              </Link>
+            )}
           </div>
 
           {/* ---------- Key numbers ---------- */}

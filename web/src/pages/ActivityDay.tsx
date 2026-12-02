@@ -9,8 +9,10 @@ import { ChartDeck } from '../components/ChartDeck'
 import { DatePicker } from '../components/DatePicker'
 import { Panel, PmpTable, StatTile } from '../components/pmp'
 import { Badge, ErrorState, Loading, StatusBadge, clsx, type Tone } from '../components/ui'
+import { PdfIcon } from '../components/FileIcons'
 import { useAuth } from '../lib/auth'
 import { fmtDate, isoDate, today } from '../lib/format'
+import { exportPdf } from '../lib/pdf'
 import { clockTime, hms } from './Attendance'
 
 type Day = components['schemas']['DayAnalysisDto']
@@ -42,9 +44,20 @@ export default function ActivityDayPage() {
   const [showAll, setShowAll] = useState(false)
   const go = (d: string) => nav(`/productivity/activity/${employeeId}/${d}`)
   const mine = me?.id === Number(employeeId)
+  // Apps, sites and the full computer timeline are detailed logs: for the person themself, or for an admin reviewing someone else - not a supervisor just approving hours.
+  const detailed = mine || me?.role === 'Admin'
   const canFill = mine ? can('CreateProductivity') && !!me?.allowSelfEntry : can('CreateForOthers')
   const fillLink = (from?: string, to?: string) =>
     `/productivity-entries/create?${new URLSearchParams({ date, ...(mine ? {} : { employeeId }), ...(from ? { start: hhmm(from) } : {}), ...(to ? { end: hhmm(to) } : {}) })}`
+  const pdf = () => data && exportPdf({
+    title: `${data.fullName} (${data.code}) - computer log`, subtitle: fmtDate(data.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    fileName: `activity-log-${data.code}-${data.date}.pdf`,
+    headers: ['Time', 'State', 'App / site', 'Window', 'Keyboard / mouse'],
+    rows: data.segments.map((s) => [
+      `${hhmm(s.startUtc)}-${hhmm(s.endUtc)}`, s.state === 'active' ? 'Active' : 'Idle', s.site ?? s.process ?? '—', s.title ?? '',
+      s.state === 'active' ? `${pct(s.inputSeconds, (new Date(s.endUtc).getTime() - new Date(s.startUtc).getTime()) / 1000)}%` : '—',
+    ]),
+  })
 
   if (isLoading) return <div className="card"><Loading rows={8} /></div>
   if (error || !data) return <ErrorState error={error} />
@@ -66,6 +79,7 @@ export default function ActivityDayPage() {
         <button className="btn-secondary p-2" onClick={() => go(shift(date, -1))} aria-label="Previous day"><ChevronLeft className="h-4 w-4" /></button>
         <DatePicker className="w-40" value={date} max={today()} onChange={(v) => v && go(v)} />
         <button className="btn-secondary p-2" onClick={() => go(shift(date, 1))} disabled={date >= today()} aria-label="Next day"><ChevronRight className="h-4 w-4" /></button>
+        {detailed && <button type="button" className="btn-secondary" disabled={!data.segments.length} onClick={pdf}><PdfIcon /> PDF</button>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
@@ -86,14 +100,16 @@ export default function ActivityDayPage() {
           data={data.categories.map((c) => ({ label: c.name, value: +(c.seconds / 3600).toFixed(2) }))} format={(v) => `${v.toFixed(2)} h`} /> },
       ]} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Websites" subtitle="From browser window titles" pad={false}>
-          <UsageTable rows={data.sites} empty="No browser use recorded." />
-        </Panel>
-        <Panel title="Apps" pad={false}>
-          <UsageTable rows={data.apps} empty="No app use recorded." />
-        </Panel>
-      </div>
+      {detailed && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Websites" subtitle="From browser window titles" pad={false}>
+            <UsageTable rows={data.sites} empty="No browser use recorded." />
+          </Panel>
+          <Panel title="Apps" pad={false}>
+            <UsageTable rows={data.apps} empty="No app use recorded." />
+          </Panel>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Breaks, idle and computer off" subtitle="Between the first and last activity" pad={false}>
@@ -127,23 +143,27 @@ export default function ActivityDayPage() {
         ]} />
       </Panel>
 
-      <Panel title="Computer timeline" pad={false}>
-        <PmpTable rows={data.events} rowKey={(e) => e.atUtc + e.kind} empty="No events yet (newer app versions send them)." cols={[
-          { key: 't', header: 'Time', render: (e) => <span className="font-mono tabular-nums">{hhmm(e.atUtc)}</span> },
-          { key: 'k', header: 'Event', render: (e) => <span className={clsx(e.kind === 'power_off' && 'font-semibold text-accent')}>{EVENT_LABEL[e.kind] ?? e.kind}</span> },
-          { key: 'd', header: 'Detail', render: (e) => <span className="text-slate-500">{e.detail ?? ''}</span> },
-        ]} />
-      </Panel>
+      {detailed && (
+        <>
+          <Panel title="Computer timeline" pad={false}>
+            <PmpTable rows={data.events} rowKey={(e) => e.atUtc + e.kind} empty="No events yet (newer app versions send them)." cols={[
+              { key: 't', header: 'Time', render: (e) => <span className="font-mono tabular-nums">{hhmm(e.atUtc)}</span> },
+              { key: 'k', header: 'Event', render: (e) => <span className={clsx(e.kind === 'power_off' && 'font-semibold text-accent')}>{EVENT_LABEL[e.kind] ?? e.kind}</span> },
+              { key: 'd', header: 'Detail', render: (e) => <span className="text-slate-500">{e.detail ?? ''}</span> },
+            ]} />
+          </Panel>
 
-      <Panel title="All activity" actions={<button className="btn-ghost py-1 text-xs" onClick={() => setShowAll((x) => !x)}>{showAll ? 'Hide' : `Show ${data.segments.length}`}</button>} pad={false}>
-        {showAll && <PmpTable<Seg> rows={data.segments} rowKey={(s) => s.startUtc + s.state} cols={[
-          { key: 't', header: 'Time', render: (s) => <span className="font-mono tabular-nums">{hhmm(s.startUtc)}–{hhmm(s.endUtc)}</span> },
-          { key: 's', header: 'State', render: (s) => <Badge tone={s.state === 'active' ? 'green' : 'amber'}>{s.state === 'active' ? 'Active' : 'Idle'}</Badge> },
-          { key: 'a', header: 'App / site', render: (s) => s.site ?? s.process ?? '—' },
-          { key: 'w', header: 'Window', className: 'max-w-[420px]', render: (s) => <span className="line-clamp-1 text-slate-500" title={s.title ?? ''}>{s.title ?? ''}</span> },
-          { key: 'i', header: 'Keyboard / mouse', align: 'right', render: (s) => s.state === 'active' ? `${pct(s.inputSeconds, (new Date(s.endUtc).getTime() - new Date(s.startUtc).getTime()) / 1000)}%` : '—' },
-        ]} />}
-      </Panel>
+          <Panel title="All activity" actions={<button className="btn-ghost py-1 text-xs" onClick={() => setShowAll((x) => !x)}>{showAll ? 'Hide' : `Show ${data.segments.length}`}</button>} pad={false}>
+            {showAll && <PmpTable<Seg> rows={data.segments} rowKey={(s) => s.startUtc + s.state} cols={[
+              { key: 't', header: 'Time', render: (s) => <span className="font-mono tabular-nums">{hhmm(s.startUtc)}–{hhmm(s.endUtc)}</span> },
+              { key: 's', header: 'State', render: (s) => <Badge tone={s.state === 'active' ? 'green' : 'amber'}>{s.state === 'active' ? 'Active' : 'Idle'}</Badge> },
+              { key: 'a', header: 'App / site', render: (s) => s.site ?? s.process ?? '—' },
+              { key: 'w', header: 'Window', className: 'max-w-[420px]', render: (s) => <span className="line-clamp-1 text-slate-500" title={s.title ?? ''}>{s.title ?? ''}</span> },
+              { key: 'i', header: 'Keyboard / mouse', align: 'right', render: (s) => s.state === 'active' ? `${pct(s.inputSeconds, (new Date(s.endUtc).getTime() - new Date(s.startUtc).getTime()) / 1000)}%` : '—' },
+            ]} />}
+          </Panel>
+        </>
+      )}
     </div>
   )
 }

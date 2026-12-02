@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Clock, Laptop, PenLine } from 'lucide-react'
 import { api } from '../api/client'
@@ -27,7 +27,9 @@ export default function AttendancePage() {
   const nav = useNavigate()
   const { can } = useAuth()
   const team = can('CreateForOthers') || can('ViewTeamToday')
-  const blank = { from: daysAgo(6), to: today(), q: '', only: '' }
+  // Deep-linked from an entry's "export this week's log" link - ?from=&to=&q=
+  const [sp] = useSearchParams()
+  const blank = { from: sp.get('from') || daysAgo(6), to: sp.get('to') || today(), q: sp.get('q') || '', only: '' }
   const [draft, setDraft] = useState(blank)
   const [f, setF] = useState(blank)
   const [page, setPage] = useState(1)
