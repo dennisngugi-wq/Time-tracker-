@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- DDD branding: change these to re-theme the whole app ---- */
+:root {
+  /* DDD brand, measured from the DDD logo and the PMP stylesheet */
+  --brand-50: 237 241 248;    /* tint */
+  --brand-100: 214 222 238;
+  --brand-500: 41 141 205;    /* PMP link blue #298DCD */
+  --brand-600: 43 59 107;     /* DDD logo navy #2B3B6B */
+  --brand-700: 31 43 80;      /* deep navy */
+  --accent: 171 43 43;        /* DDD logo red #AB2B2B */
+  --steel: 105 142 163;       /* PMP header #698EA3 */
+  --steel-2: 123 157 173;     /* PMP breadcrumbs #7B9DAD */
+  --slate-ddd: 67 102 121;    /* PMP operations title #436679 */
+  --slate-ddd-2: 78 93 116;   /* PMP operations buttons #4E5D74 */
+  --footer: 130 170 180;      /* PMP footer #82AAB4 */
+}
+
+@layer base {
+  body { @apply bg-[#f5f7fb] text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200; font-feature-settings: 'cv11', 'ss01'; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500/60 ring-offset-1 ring-offset-transparent; }
+}
+
+@layer components {
+  /* Errors: clearly red, readable, with a heavy left edge (inline boxes and the same look in toasts). */
+  .alert-error { @apply rounded-lg border border-red-400 border-l-[5px] border-l-red-600 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-sm dark:border-red-500/60 dark:border-l-red-500 dark:bg-red-950/50 dark:text-red-200; }
+  .alert-error a, .alert-error button { @apply font-semibold; }
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,.04),0_1px_3px_rgba(16,24,40,.06)] dark:border-slate-800 dark:bg-slate-900; }
+  .input { @apply block h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm shadow-[0_1px_2px_rgba(16,24,40,.05)] transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600 dark:disabled:bg-slate-800; }
+  textarea.input { @apply h-auto py-2; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300; }
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-[9px] text-sm font-medium transition focus-visible:ring-4 focus-visible:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand-600 text-white shadow-[0_1px_2px_rgba(16,24,40,.08)] hover:bg-brand-700 active:bg-brand-700; }
+  .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,.05)] hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800; }
+  .btn-danger { @apply btn bg-red-600 text-white shadow-sm hover:bg-red-700; }
+  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
+  .td { @apply whitespace-nowrap px-3 py-2.5 text-sm; }
+}
+
+/* Skeleton shimmer (used instead of spinners) */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { @apply relative overflow-hidden rounded bg-slate-200/80 dark:bg-slate-800; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: shimmer 1.4s infinite; }
+.dark .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); }
+/* Top loading bar */
+@keyframes loadbar { 0% { left: -35%; right: 100%; } 60% { left: 100%; right: -90%; } 100% { left: 100%; right: -90%; } }
+.loadbar::before { content: ''; position: absolute; top: 0; bottom: 0; background: rgb(var(--accent)); animation: loadbar 1.6s cubic-bezier(.65,.81,.73,.4) infinite; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---- Toasts ---- */
+@keyframes toast-in { 0% { opacity: 0; transform: translateX(110%) scale(.96); } 70% { opacity: 1; transform: translateX(-6px) scale(1); } 100% { transform: translateX(0); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(110%) scale(.96); } }
+@keyframes toast-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes toast-sway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@media (max-width: 639px) {
+  @keyframes toast-in { 0% { opacity: 0; transform: translateY(110%); } 70% { opacity: 1; transform: translateY(-4px); } 100% { transform: translateY(0); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(110%); } }
+}
+.toast-in { animation: toast-in .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.toast-out { animation: toast-out .28s ease-in both; }
+.toast-pop { animation: toast-pop .5s .15s cubic-bezier(.2,.9,.3,1.4) both; }
+.toast-bar { transform-origin: left; animation-name: toast-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
+.toast-sway { animation: toast-sway 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .toast-in, .toast-out, .toast-pop, .toast-sway { animation: none; } }
+
+/* ---- Data tables: DDD navy header, clear lines between every row and column ---- */
+@layer components {
+  .data-table { @apply min-w-full border-collapse text-[13.5px]; }
+  .data-table thead th { @apply border border-[#24335f] bg-brand-600 px-3.5 py-2.5 text-left text-[12px] font-semibold uppercase tracking-wide text-white dark:border-slate-700 dark:bg-slate-800; }
+  .data-table thead th[data-sortable] { @apply cursor-pointer select-none hover:bg-brand-700; }
+  .data-table tbody td { @apply border border-slate-300 px-3.5 py-2.5 align-middle text-slate-700 dark:border-slate-700/70 dark:text-slate-300; }
+  .data-table tbody tr { @apply bg-white transition-colors dark:bg-slate-900; }
+  .data-table tbody tr:nth-child(even) { @apply bg-slate-50 dark:bg-slate-900/60; }
+  .data-table tbody tr:hover { @apply bg-brand-50 dark:bg-slate-800/70; }
+  .data-table tfoot td { @apply border border-slate-300 bg-slate-100 px-3.5 py-2.5 font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white; }
+  /* the grid sits inside a card: let the card's edge be the outer line */
+  /* long lists scroll inside the table (header stays pinned) so the pager is always within reach */
+  .table-frame { @apply overflow-auto; max-height: max(360px, calc(100vh - 250px)); }
+  .table-frame thead th { @apply sticky top-0 z-[2]; box-shadow: inset 0 -1px 0 #24335f; }
+  .table-frame > .data-table { @apply -mx-px; width: calc(100% + 2px); }
+}

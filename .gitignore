@@ -1,0 +1,13 @@
+.env
+db/setup-mysql.sql
+bin/
+obj/
+node_modules/
+dist/
+*.db
+.venv/
+data/
+.dev-keys/
+.env.local
+# Unreferenced by any code; filename pattern looks like a credential, so it is kept local rather than guessed at.
+TimeTracker/Resources/service_account.json

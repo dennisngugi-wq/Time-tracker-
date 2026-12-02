@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { min-width: 240px; margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #1E293B; }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: linear-gradient(135deg, #2B3B6B, #1F2B50); color: #fff; }
+main { padding: 16px 14px 8px; text-align: center; }
+.state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #64748B; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; }
+.running .state { color: #059669; } .running .dot { background: #10B981; animation: pulse 1.2s infinite; }
+.break .state { color: #B45309; } .break .dot { background: #F59E0B; }
+.time { margin: 6px 0 10px; font: 600 40px ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: #E2E8F0; overflow: hidden; }
+.bar div { height: 100%; width: 0; background: #34D399; transition: width .4s; }
+.muted { margin: 6px 0 14px; font-size: 12px; color: #64748B; }
+.btn { display: block; width: 100%; padding: 10px; border: 0; border-radius: 8px; font: 600 14px inherit; color: #fff; background: #2B3B6B; cursor: pointer; text-decoration: none; text-align: center; }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn.pause { background: #D97706; } .btn.resume { background: #059669; }
+.link { display: block; margin: 12px 0 4px; font-size: 13px; color: #298DCD; text-decoration: none; }
+.link:hover, footer a:hover { text-decoration: underline; }
+footer { padding: 6px 14px 10px; text-align: right; font-size: 11px; } footer a { color: #64748B; text-decoration: none; }
+#message p { margin: 4px 0 14px; color: #475569; }
+@keyframes pulse { 50% { opacity: .35; } }

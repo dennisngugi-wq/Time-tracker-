@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared by the web API and the Windows TimeTracker agent, so both always agree on the data shapes and rules. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Prs.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

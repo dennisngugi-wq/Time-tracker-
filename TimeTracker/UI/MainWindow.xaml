@@ -1,0 +1,777 @@
+<Window x:Class="TimeTracker.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:TimeTracker.UI"
+        Title="DDD Time Tracker" Width="1160" Height="760" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}" FontSize="14" Foreground="{StaticResource InkBrush}"
+        Background="{StaticResource PageBrush}" UseLayoutRounding="True">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================================ header (same as the website) -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="20,10">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Background="White" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/TimeTracker;component/Assets/ddd-logo.png" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" Margin="16,0,0,0" VerticalAlignment="Center" Click="Website_Click" ToolTip="Open the Productivity Report System website">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/>
+                        <TextBlock Text="Website"/>
+                    </StackPanel>
+                </Button>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="DDD Productivity Report System" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    <TextBlock x:Name="WelcomeText" Foreground="#CCCCFF" FontSize="13" HorizontalAlignment="Right" Margin="0,1,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Height="3" Background="{StaticResource AccentBrush}"/>
+
+        <!-- ================================================================ body: sidebar + page -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="252"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+
+            <!-- sidebar -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="18,20,0,20">
+                    <!-- Operations (website style) -->
+                    <Border Background="White" CornerRadius="10" Effect="{StaticResource CardShadow}">
+                        <StackPanel>
+                            <Border Background="{StaticResource SlateBrush}" CornerRadius="10,10,0,0" Padding="12,10">
+                                <TextBlock Text="Operations" Foreground="{StaticResource TitleBlueBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,12,12,8">
+                                <TextBlock Text="My Time" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink2Brush}" Margin="0,0,0,8"/>
+                                <RadioButton x:Name="NavToday" Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Today" IsChecked="True" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavTimesheet" Style="{StaticResource NavItem}" Tag="&#xE787;" Content="Timesheet" Checked="Nav_Checked"/>
+                                <TextBlock Text="Productivity" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink2Brush}" Margin="0,8,0,8"/>
+                                <RadioButton x:Name="NavEntries" Style="{StaticResource NavItem}" Tag="&#xE8FD;" Content="My Productivity" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavPrs" Style="{StaticResource NavItem}" Tag="&#xE70F;" Content="Create Productivity" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavReports" Style="{StaticResource NavItem}" Tag="&#xE9D2;" Content="My Reports" Checked="Nav_Checked"/>
+                                <TextBlock Text="Account" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink2Brush}" Margin="0,8,0,8"/>
+                                <RadioButton x:Name="NavAccount" Style="{StaticResource NavItem}" Tag="&#xE77B;" Content="My Account" Checked="Nav_Checked"/>
+                                <Button Click="SignOut_Click" Cursor="Hand" Margin="0,4,0,0" ToolTip="Sign out so someone else can sign in" FocusVisualStyle="{x:Null}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd" CornerRadius="6" Background="White" BorderBrush="#E5C4C4" BorderThickness="1" Padding="12,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="&#xE89B;" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource AccentBrush}" Margin="0,0,10,0"/>
+                                                    <TextBlock Grid.Column="1" Text="Sign out" FontSize="13" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource DangerLightBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Day counter: identical to the website's sidebar counter -->
+                    <Border Background="{StaticResource BrandDeepBrush}" CornerRadius="10" Padding="12" Margin="0,16,0,0" Effect="{StaticResource CardShadow}">
+                        <Border Background="{StaticResource OnNavyFillBrush}" BorderBrush="{StaticResource OnNavyLineBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Grid Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Ellipse x:Name="CounterHalo" Fill="{StaticResource GreenBarBrush}" Opacity="0.4">
+                                                <Ellipse.RenderTransform><ScaleTransform x:Name="HaloScale" CenterX="3.5" CenterY="3.5"/></Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <Ellipse x:Name="CounterDot" Fill="{StaticResource GreenBarBrush}"/>
+                                        </Grid>
+                                        <TextBlock x:Name="CounterState" Text="Working" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GreenTextBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="TODAY" Style="{StaticResource Caps}"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,4,0,0">
+                                    <!-- Break / Resume: the same break as the website's button -->
+                                    <Button x:Name="BreakBtn" DockPanel.Dock="Right" Content="Break" Click="Break_Click" Style="{StaticResource ButtonBase}"
+                                            Height="28" Padding="10,0" FontSize="12" Foreground="White" Background="#D97706" BorderBrush="#D97706"
+                                            VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="CounterClock" Text="0:00:00" FontFamily="{StaticResource MonoFont}" FontSize="28" FontWeight="SemiBold" Foreground="White"/>
+                                </DockPanel>
+                                <ProgressBar x:Name="CounterBar" Style="{StaticResource Progress}" Maximum="100" Margin="0,8,0,0"/>
+                                <TextBlock x:Name="CounterHint" Text="0% of 8h day · resets at midnight" Style="{StaticResource Caps}" FontWeight="Normal" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- pages -->
+            <Grid Grid.Column="1">
+
+                <!-- ======================= TODAY -->
+                <ScrollViewer x:Name="PageToday" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="24,20,24,24" MaxWidth="1200">
+                        <DockPanel>
+                            <Button x:Name="RefreshBtn" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Click="Refresh_Click" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Spinner x:Name="RefreshSpin" Size="14" Brush="{StaticResource BrandBrush}" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="RefreshIcon" Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Refresh"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel>
+                                <TextBlock x:Name="GreetingText" Style="{StaticResource H1}" Text="Good morning"/>
+                                <TextBlock x:Name="DateText" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border x:Name="PendingBanner" Background="{StaticResource WarnLightBrush}" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,16,0,0" Visibility="Collapsed">
+                            <DockPanel>
+                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" Foreground="{StaticResource WarnBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap"
+                                           Text="Waiting for your supervisor to approve this computer. Your time is being saved and will show on the website once approved."/>
+                            </DockPanel>
+                        </Border>
+                        <Border x:Name="OfflineBanner" Background="{StaticResource BrandTintBrush}" CornerRadius="8" Padding="14,10" Margin="0,16,0,0" Visibility="Collapsed">
+                            <DockPanel>
+                                <TextBlock Text="&#xE871;" Style="{StaticResource Icon}" Foreground="{StaticResource BrandBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Foreground="{StaticResource BrandBrush}" TextWrapping="Wrap"
+                                           Text="Can't reach the server right now. Your time is saved on this computer and will be sent automatically."/>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Current task: what I'm working on. Each part of the day becomes a PRS entry (End day, switch,
+                             or automatically when the computer is switched off). -->
+                        <Border x:Name="TaskCard" Style="{StaticResource Card}" Padding="20,16" Margin="0,16,0,0" Visibility="Collapsed">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Spinner x:Name="TaskSpin" Size="14" Brush="{StaticResource BrandBrush}" Margin="0,0,8,0" Visibility="Collapsed"/>
+                                        <TextBlock x:Name="TaskSince" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Current task"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TaskNow" Style="{StaticResource Muted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                <!-- What you can do with the running task: always visible -->
+                                <WrapPanel x:Name="TaskActions" Margin="0,12,0,0">
+                                    <Button x:Name="TaskEditModeBtn" Style="{StaticResource SecondaryButton}" Content="Edit" Tag="edit" Margin="0,0,10,8" Click="TaskMode_Click"
+                                            ToolTip="Correct a wrong project / task / subtask. Nothing is split; the start time stays."/>
+                                    <Button x:Name="TaskChangeModeBtn" Style="{StaticResource SecondaryButton}" Content="Change task" Tag="change" Margin="0,0,10,8" Click="TaskMode_Click"
+                                            ToolTip="Save the part until now to your PRS and start a new task from now."/>
+                                    <Button x:Name="TaskEndModeBtn" Style="{StaticResource PrimaryButton}" Content="End day" Tag="end" Margin="0,0,10,8" Click="TaskMode_Click"
+                                            ToolTip="Save today's task to your PRS now."/>
+                                </WrapPanel>
+                                <!-- The form for the chosen action (Edit / Change / End day / Start) -->
+                                <Border x:Name="TaskForm" Background="{StaticResource SoftBrush}" CornerRadius="8" Padding="14,12" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <StackPanel>
+                                        <TextBlock x:Name="TaskFormTitle" Style="{StaticResource FieldLabel}" FontWeight="Bold"/>
+                                        <UniformGrid x:Name="TaskPickGrid" Columns="3" Margin="-6,4,-6,0">
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Project"/>
+                                                <ComboBox x:Name="TaskProject" Height="34" Margin="0,4,0,0" DisplayMemberPath="Name" SelectionChanged="TaskProject_Changed"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Task"/>
+                                                <ComboBox x:Name="TaskTask" Height="34" Margin="0,4,0,0" DisplayMemberPath="Name" SelectionChanged="TaskTask_Changed"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Subtask"/>
+                                                <ComboBox x:Name="TaskSubtask" Height="34" Margin="0,4,0,0" DisplayMemberPath="Name" SelectionChanged="TaskSubtask_Changed"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <StackPanel x:Name="TaskStartBox" Margin="0,0,12,8">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Started"/>
+                                                <TextBox x:Name="TaskStart" Style="{StaticResource Input}" Width="80" Margin="0,4,0,0" IsReadOnly="True" Focusable="False"
+                                                         Background="{StaticResource PageBrush}" ToolTip="From the computer's records - it can't be changed"/>
+                                            </StackPanel>
+                                            <StackPanel x:Name="TaskUnitsBox" Margin="0,0,12,8">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Units"/>
+                                                <TextBox x:Name="TaskUnits" Style="{StaticResource Input}" Width="110" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel x:Name="TaskReasonBox" Margin="0,0,12,8">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Reason (if below target)"/>
+                                                <TextBox x:Name="TaskReason" Style="{StaticResource Input}" Width="260" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <Button x:Name="TaskFixBtn" Style="{StaticResource PrimaryButton}" Content="Save changes" Margin="0,0,10,0" Click="TaskFix_Click"/>
+                                            <Button x:Name="TaskSwitchBtn" Style="{StaticResource PrimaryButton}" Content="Change task" Margin="0,0,10,0" Click="TaskSwitch_Click"/>
+                                            <Button x:Name="TaskEndBtn" Style="{StaticResource PrimaryButton}" Content="Save to PRS" Margin="0,0,10,0" Click="TaskEnd_Click"/>
+                                            <Button x:Name="TaskCancelBtn" Style="{StaticResource SecondaryButton}" Content="Cancel" Click="TaskCancel_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="TaskErrors" Background="{StaticResource DangerLightBrush}" CornerRadius="8" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="TaskErrorsText" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
+                                </Border>
+                                <ItemsControl x:Name="TaskParts" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Style="{StaticResource Muted}" Text="{Binding}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid x:Name="StatsGrid" Columns="4" Margin="-8,12,-8,0">
+                            <Border Style="{StaticResource Card}" Margin="8">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource IconBadge}" Background="{StaticResource GreenLightBrush}">
+                                        <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="18" Foreground="{StaticResource GreenDarkBrush}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Worked today"/>
+                                        <TextBlock x:Name="StatToday" Style="{StaticResource StatValue}" Text="0:00:00"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="8">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource IconBadge}" Background="{StaticResource WarnLightBrush}">
+                                        <TextBlock Text="&#xEC32;" Style="{StaticResource Icon}" FontSize="18" Foreground="{StaticResource WarnBrush}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Idle today"/>
+                                        <TextBlock x:Name="StatIdle" Style="{StaticResource StatValue}" Text="0:00:00"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="8">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource IconBadge}">
+                                        <TextBlock Text="&#xE8C0;" Style="{StaticResource Icon}" FontSize="18" Foreground="{StaticResource BrandBrush}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="This week"/>
+                                        <TextBlock x:Name="StatWeek" Style="{StaticResource StatValue}" Text="0:00:00"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="8">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource IconBadge}" Background="{StaticResource SoftBrush}">
+                                        <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="18" Foreground="{StaticResource SlateBrush}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="This month"/>
+                                        <TextBlock x:Name="StatMonth" Style="{StaticResource StatValue}" Text="0:00:00"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Grid x:Name="TodayRow" Margin="0,8,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="5*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="8*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Today -->
+                            <Border Style="{StaticResource Card}" Padding="0">
+                                <StackPanel>
+                                    <Border Style="{StaticResource CardTitleBar}">
+                                        <TextBlock Text="Today on this computer" Style="{StaticResource CardTitleText}"/>
+                                    </Border>
+                                    <StackPanel Margin="20,16,20,20">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource StatLabel}" Text="Turned on"/>
+                                                <TextBlock x:Name="TodayOn" FontFamily="{StaticResource MonoFont}" FontSize="22" FontWeight="SemiBold" Text="--:--"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Style="{StaticResource StatLabel}" Text="Last activity"/>
+                                                <TextBlock x:Name="TodayLast" FontFamily="{StaticResource MonoFont}" FontSize="22" FontWeight="SemiBold" Text="--:--"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Margin="0,18,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource StatLabel}" Text="Now"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <Ellipse x:Name="NowDot" Width="9" Height="9" Fill="{StaticResource GreenBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="NowText" FontWeight="SemiBold" Text="Working"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Style="{StaticResource StatLabel}" Text="App in front"/>
+                                                <TextBlock x:Name="NowApp" FontWeight="SemiBold" Text="—" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Week chart -->
+                            <Border x:Name="WeekCard" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Top" Style="{StaticResource CardTitleBar}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="10" Height="10" CornerRadius="3" Background="#B7C7E3" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Worked" Foreground="White" FontSize="12" Margin="0,0,12,0"/>
+                                                <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource GreenBarBrush}" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Today" Foreground="White" FontSize="12"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Last 7 days" Style="{StaticResource CardTitleText}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Grid x:Name="WeekChart" Height="196" Margin="20,16,20,16"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Today's activity: turned on/off, locked, idle... -->
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="0">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardTitleBar}">
+                                    <TextBlock Text="Today's activity" Style="{StaticResource CardTitleText}"/>
+                                </Border>
+                                <StackPanel Margin="20,14,20,12">
+                                    <ItemsControl x:Name="TodayEvents">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{Binding Background}" CornerRadius="8" Padding="10,6" Margin="0,0,8,8" ToolTip="{Binding Detail}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding Time}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource Ink2Brush}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="TodayEventsEmpty" Style="{StaticResource Muted}" Text="Nothing recorded yet today." Visibility="Collapsed" Margin="0,0,0,8"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ======================= TIMESHEET -->
+                <Grid x:Name="PageTimesheet" Margin="24,20,24,20" MaxWidth="1200" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H1}" Text="Timesheet"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0"
+                                   Text="Recorded automatically on this computer. Idle is time the computer was on and unlocked but not in use."/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="3" HorizontalAlignment="Left" Margin="0,16,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="TsWeek" Style="{StaticResource Chip}" GroupName="Ts" Content="This week" IsChecked="True" Checked="TsPeriod_Checked"/>
+                            <RadioButton x:Name="TsLastWeek" Style="{StaticResource Chip}" GroupName="Ts" Content="Last week" Checked="TsPeriod_Checked"/>
+                            <RadioButton x:Name="TsMonth" Style="{StaticResource Chip}" GroupName="Ts" Content="This month" Checked="TsPeriod_Checked"/>
+                            <RadioButton x:Name="TsLastMonth" Style="{StaticResource Chip}" GroupName="Ts" Content="Last month" Checked="TsPeriod_Checked"/>
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Grid.Row="2" Columns="3" Margin="-8,8,-8,0">
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource StatLabel}" Text="Time worked"/>
+                                <TextBlock x:Name="TsTotal" Style="{StaticResource StatValue}" FontSize="22" Text="0:00:00"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource StatLabel}" Text="Days worked"/>
+                                <TextBlock x:Name="TsDays" Style="{StaticResource StatValue}" FontSize="22" Text="0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource StatLabel}" Text="Average per day"/>
+                                <TextBlock x:Name="TsAvg" Style="{StaticResource StatValue}" FontSize="22" Text="0:00:00"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0" Margin="0,8,0,0">
+                        <Grid>
+                            <DataGrid x:Name="DaysGrid" Style="{StaticResource Grid}" Margin="1,1,1,8">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="DATE" Width="2*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DateText}" FontWeight="SemiBold"/>
+                                                    <Border Background="{StaticResource GreenLightBrush}" CornerRadius="8" Padding="8,1" Margin="10,0,0,0" Visibility="{Binding TodayVisibility}">
+                                                        <TextBlock Text="Today" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GreenDarkBrush}"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="FIRST ACTIVITY" Binding="{Binding First}" Width="*"/>
+                                    <DataGridTextColumn Header="LAST ACTIVITY" Binding="{Binding Last}" Width="*"/>
+                                    <DataGridTextColumn Header="WORKED" Binding="{Binding Worked}" Width="*" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="IDLE" Binding="{Binding Idle}" Width="*" Foreground="{StaticResource MutedBrush}" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTemplateColumn Header="STATUS" Width="1.2*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="9" Padding="10,2" HorizontalAlignment="Left" Background="{Binding StatusBackground}">
+                                                    <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StatusForeground}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel x:Name="TsEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="40" Foreground="#C7D2E5" HorizontalAlignment="Center"/>
+                                <TextBlock Text="No time recorded in this period" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,2"/>
+                                <TextBlock Style="{StaticResource Muted}" HorizontalAlignment="Center" Text="Time starts counting as soon as you use this computer."/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ======================= MY PRS (same entries as the website) -->
+                <!-- ======================= MY PRODUCTIVITY (the website's own list, same numbers) -->
+                <Grid x:Name="PageEntries" Margin="24,20,24,20" MaxWidth="1200" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" x:Name="EnLoading" Visibility="Collapsed">
+                            <ui:Spinner Size="16" Brush="{StaticResource BrandBrush}" Margin="0,0,8,0"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Loading…"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H1}" Text="My Productivity"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="Same entries as on the website."/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="3" HorizontalAlignment="Left" Margin="0,16,0,0">
+                        <WrapPanel>
+                            <RadioButton x:Name="EnToday" Style="{StaticResource Chip}" GroupName="En" Content="Today" Checked="EnPeriod_Checked"/>
+                            <RadioButton x:Name="EnWeek" Style="{StaticResource Chip}" GroupName="En" Content="This week" IsChecked="True" Checked="EnPeriod_Checked"/>
+                            <RadioButton x:Name="EnLastWeek" Style="{StaticResource Chip}" GroupName="En" Content="Last week" Checked="EnPeriod_Checked"/>
+                            <RadioButton x:Name="EnMonth" Style="{StaticResource Chip}" GroupName="En" Content="This month" Checked="EnPeriod_Checked"/>
+                            <RadioButton x:Name="EnLastMonth" Style="{StaticResource Chip}" GroupName="En" Content="Last month" Checked="EnPeriod_Checked"/>
+                        </WrapPanel>
+                    </Border>
+                    <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                        <ComboBox x:Name="EnStatus" DockPanel.Dock="Right" Width="170" Height="36" Margin="12,0,0,0" SelectedIndex="0" SelectionChanged="EnStatus_Changed">
+                            <ComboBoxItem Content="All statuses" Tag=""/>
+                            <ComboBoxItem Content="In progress" Tag="InProgress"/>
+                            <ComboBoxItem Content="Pending" Tag="Pending"/>
+                            <ComboBoxItem Content="Approved" Tag="Approved"/>
+                            <ComboBoxItem Content="Rejected" Tag="Rejected"/>
+                        </ComboBox>
+                        <TextBox x:Name="EnSearch" Style="{StaticResource Input}" Height="36" TextChanged="EnSearch_Changed" ToolTip="Search project, task, subtask"/>
+                    </DockPanel>
+                    <UniformGrid x:Name="EnStats" Grid.Row="3" Columns="4" Margin="-8,8,-8,0">
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14"><StackPanel><TextBlock Style="{StaticResource StatLabel}" Text="Entries"/><TextBlock x:Name="EnCount" Style="{StaticResource StatValue}" FontSize="22" Text="0"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14"><StackPanel><TextBlock Style="{StaticResource StatLabel}" Text="Work hours"/><TextBlock x:Name="EnHours" Style="{StaticResource StatValue}" FontSize="22" Text="0:00"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14"><StackPanel><TextBlock Style="{StaticResource StatLabel}" Text="Units"/><TextBlock x:Name="EnUnits" Style="{StaticResource StatValue}" FontSize="22" Text="0"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="8" Padding="18,14"><StackPanel><TextBlock Style="{StaticResource StatLabel}" Text="% of target"/><TextBlock x:Name="EnPct" Style="{StaticResource StatValue}" FontSize="22" Text="—"/></StackPanel></Border>
+                    </UniformGrid>
+                    <Border Grid.Row="4" Style="{StaticResource Card}" Padding="0" Margin="0,8,0,0">
+                        <Grid>
+                            <DataGrid x:Name="EnGrid" Style="{StaticResource Grid}" Margin="1,1,1,8">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="DATE" Binding="{Binding Date}" Width="1.1*"/>
+                                    <DataGridTextColumn Header="TIME" Binding="{Binding Time}" Width="1.1*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="PROJECT · TASK · SUBTASK" Binding="{Binding What}" Width="3*"/>
+                                    <DataGridTextColumn Header="WORK" Binding="{Binding Work}" Width="0.7*" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="UNITS" Binding="{Binding Units}" Width="0.7*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="% TARGET" Binding="{Binding Pct}" Width="0.8*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="1*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="EnEmpty" Style="{StaticResource Muted}" Margin="16,52,16,16" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ======================= MY REPORTS (the website's report for this person) -->
+                <Grid x:Name="PageReports" Margin="24,20,24,20" MaxWidth="1200" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" x:Name="RpLoading" Visibility="Collapsed">
+                            <ui:Spinner Size="16" Brush="{StaticResource BrandBrush}" Margin="0,0,8,0"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Loading…"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H1}" Text="My Reports"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="Same numbers as the website's reports."/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,16,0,0">
+                        <ComboBox x:Name="RpGroup" DockPanel.Dock="Right" Width="150" Height="36" VerticalAlignment="Center" SelectedIndex="0" SelectionChanged="RpGroup_Changed">
+                            <ComboBoxItem Content="By date" Tag="Date"/>
+                            <ComboBoxItem Content="By project" Tag="Project"/>
+                            <ComboBoxItem Content="By task" Tag="Task"/>
+                        </ComboBox>
+                        <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="3" HorizontalAlignment="Left">
+                            <WrapPanel>
+                            <RadioButton x:Name="RpToday" Style="{StaticResource Chip}" GroupName="Rp" Content="Today" Checked="RpPeriod_Checked"/>
+                            <RadioButton x:Name="RpWeek" Style="{StaticResource Chip}" GroupName="Rp" Content="This week" IsChecked="True" Checked="RpPeriod_Checked"/>
+                            <RadioButton x:Name="RpLastWeek" Style="{StaticResource Chip}" GroupName="Rp" Content="Last week" Checked="RpPeriod_Checked"/>
+                            <RadioButton x:Name="RpMonth" Style="{StaticResource Chip}" GroupName="Rp" Content="This month" Checked="RpPeriod_Checked"/>
+                            <RadioButton x:Name="RpLastMonth" Style="{StaticResource Chip}" GroupName="Rp" Content="Last month" Checked="RpPeriod_Checked"/>
+                            </WrapPanel>
+                        </Border>
+                    </DockPanel>
+                    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" Margin="0,16,0,0">
+                        <Grid>
+                            <DataGrid x:Name="RpGrid" Style="{StaticResource Grid}" Margin="1,1,1,8">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn x:Name="RpLabelCol" Header="DATE" Binding="{Binding Label}" Width="3*"/>
+                                    <DataGridTextColumn Header="ENTRIES" Binding="{Binding Entries}" Width="*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="WORK" Binding="{Binding Work}" Width="*" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="UNITS" Binding="{Binding Units}" Width="*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="UNITS/H" Binding="{Binding PerHour}" Width="*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="% TARGET" Binding="{Binding Pct}" Width="*" FontFamily="{StaticResource MonoFont}"/>
+                                    <DataGridTextColumn Header="LOW" Binding="{Binding Low}" Width="0.6*" FontFamily="{StaticResource MonoFont}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="RpEmpty" Style="{StaticResource Muted}" Margin="16,52,16,16" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer x:Name="PagePrs" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel Margin="24,20,24,24" MaxWidth="1200">
+                        <DockPanel>
+                            <DatePicker x:Name="PrsDate" DockPanel.Dock="Right" Width="150" VerticalAlignment="Top" SelectedDateChanged="PrsDate_Changed"/>
+                            <StackPanel x:Name="PrsLoading" DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,6,14,0" VerticalAlignment="Top" Visibility="Collapsed">
+                                <ui:Spinner Size="16" Brush="{StaticResource BrandBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Style="{StaticResource Muted}" Text="Loading…"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H1}" Text="Create Productivity"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="Same entries as on the website."/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <UniformGrid Columns="3" Margin="-8,12,-8,0">
+                            <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="Recorded"/>
+                                    <TextBlock x:Name="PrsRecorded" Style="{StaticResource StatValue}" FontSize="22" Text="0:00"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="PRS filled"/>
+                                    <TextBlock x:Name="PrsFilled" Style="{StaticResource StatValue}" FontSize="22" Text="0:00"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="8" Padding="18,14">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="Difference"/>
+                                    <TextBlock x:Name="PrsDiff" Style="{StaticResource StatValue}" FontSize="22" Text="—"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border x:Name="PrsFormCard" Style="{StaticResource Card}" Padding="20,16" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Project Name *" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="PrsProject" Grid.Column="1" Margin="0,4" Height="34" DisplayMemberPath="Name" SelectionChanged="PrsProject_Changed"/>
+                                <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Task Name *" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="PrsTask" Grid.Row="1" Grid.Column="1" Margin="0,4" Height="34" DisplayMemberPath="Name" SelectionChanged="PrsTask_Changed"/>
+                                <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Subtask Name *" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="PrsSubtask" Grid.Row="2" Grid.Column="1" Margin="0,4" Height="34" DisplayMemberPath="Name" SelectionChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Start Time *" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PrsStart" Grid.Row="3" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" ToolTip="HH:MM" TextChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="End Time *" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PrsEnd" Grid.Row="4" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" ToolTip="HH:MM" TextChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="Break Time (HH:MM)" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PrsBreak" Grid.Row="5" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" TextChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="6" Style="{StaticResource FieldLabel}" Text="Typing Practice (HH:MM)" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PrsTyping" Grid.Row="6" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" TextChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="7" Style="{StaticResource FieldLabel}" Text="Unit Type" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PrsUnitType" Grid.Row="7" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" IsReadOnly="True" IsTabStop="False" Opacity="0.75"/>
+                                <TextBlock Grid.Row="8" Style="{StaticResource FieldLabel}" Text="Target Productivity (per hour)" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <TextBox x:Name="PrsTarget" Grid.Row="8" Grid.Column="1" Style="{StaticResource Input}" Width="140" HorizontalAlignment="Left" Margin="0,4" IsReadOnly="True" IsTabStop="False" Opacity="0.75" TextChanged="PrsCalc_Changed"/>
+                                <TextBlock Grid.Row="9" Style="{StaticResource FieldLabel}" Text="Units Completed" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Row="9" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                                    <TextBox x:Name="PrsUnits" Style="{StaticResource Input}" Width="140" Text="0" TextChanged="PrsCalc_Changed"/>
+                                    <TextBlock x:Name="PrsCalc" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Grid.Row="10" Style="{StaticResource FieldLabel}" Text="Reason For Low Productivity" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <TextBox x:Name="PrsReason" Grid.Row="10" Grid.Column="1" Style="{StaticResource Input}" Margin="0,4"/>
+                                <Border x:Name="PrsErrors" Grid.Row="11" Grid.Column="1" Background="{StaticResource DangerLightBrush}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="PrsErrorsText" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
+                                </Border>
+                                <Button x:Name="PrsSave" Grid.Row="12" Grid.Column="1" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="28,8" Content="Save" Click="PrsSave_Click"/>
+                            </Grid>
+                        </Border>
+                        <Border x:Name="PrsNoCreate" Background="{StaticResource WarnLightBrush}" CornerRadius="8" Padding="14,10" Margin="0,8,0,0" Visibility="Collapsed">
+                            <TextBlock Foreground="{StaticResource WarnTextBrush}" Text="Your supervisor enters your PRS."/>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Padding="0" Margin="0,16,0,0">
+                            <Grid>
+                                <DataGrid x:Name="PrsGrid" Style="{StaticResource Grid}" Margin="1,1,1,8" MinHeight="60">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="TIME" Binding="{Binding Time}" Width="*" FontFamily="{StaticResource MonoFont}"/>
+                                        <DataGridTextColumn Header="PROJECT / TASK" Binding="{Binding What}" Width="3*"/>
+                                        <DataGridTextColumn Header="WORK" Binding="{Binding Work}" Width="*" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                                        <DataGridTextColumn Header="UNITS" Binding="{Binding Units}" Width="*"/>
+                                        <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock x:Name="PrsEmpty" Style="{StaticResource Muted}" Text="No PRS for this day yet." HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ======================= ACCOUNT -->
+                <ScrollViewer x:Name="PageAccount" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel Margin="24,20,24,24" MaxWidth="900" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource H1}" Text="My Account"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="Your details and this computer's connection to the website."/>
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="0">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardTitleBar}">
+                                    <TextBlock Text="Employee" Style="{StaticResource CardTitleText}"/>
+                                </Border>
+                                <StackPanel Margin="24,20,24,22">
+                                    <DockPanel>
+                                        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource AvatarBrush}" Margin="0,0,18,0">
+                                            <TextBlock x:Name="AccountInitials" Foreground="White" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="AccountName" FontSize="20" FontWeight="SemiBold"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                <TextBlock Text="&#xE779;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,0,6,0"/>
+                                                <TextBlock x:Name="AccountCode" Foreground="{StaticResource MutedBrush}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,20"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource StatLabel}" Text="This computer"/>
+                                            <TextBlock x:Name="AccountComputer" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Style="{StaticResource StatLabel}" Text="Approval"/>
+                                            <Border x:Name="AccountStatusPill" CornerRadius="9" Padding="10,2" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                                <TextBlock x:Name="AccountStatus" FontSize="12" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource StatLabel}" Text="Last sent to the website"/>
+                                            <TextBlock x:Name="AccountSynced" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3">
+                                            <TextBlock Style="{StaticResource StatLabel}" Text="Starts at sign-in"/>
+                                            <TextBlock x:Name="AccountAutostart" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Background="{StaticResource SoftBrush}" CornerRadius="8" Padding="12,8" Margin="0,20,0,0">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Click="SyncNow_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE895;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="Send now"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <TextBlock x:Name="AccountSyncDetail" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="0">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardTitleBar}">
+                                    <TextBlock Text="Account actions" Style="{StaticResource CardTitleText}"/>
+                                </Border>
+                                <StackPanel Margin="24,16,24,20">
+                                    <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="Website_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Change password on the website"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButton}" Foreground="{StaticResource AccentBrush}" Margin="10,0,0,0" Click="SignOut_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE89B;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Sign out of this computer"/>
+                                        </StackPanel>
+                                    </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- toast -->
+                <Border x:Name="Toast" Background="{StaticResource BrandDeepBrush}" CornerRadius="10" Padding="16,12" Margin="24"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" Effect="{StaticResource LiftShadow}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ToastIcon" Text="&#xE930;" Style="{StaticResource Icon}" Foreground="{StaticResource GreenBarBrush}" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="ToastText" Foreground="White" MaxWidth="380" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ================================================================ footer (same as the website) -->
+        <Border Grid.Row="3" Background="{StaticResource FooterBrush}" Padding="0,8">
+            <TextBlock x:Name="FooterText" Foreground="White" FontSize="12" FontWeight="SemiBold" TextAlignment="Center" LineHeight="18"/>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DDD Time Tracker settings</title>
+<style>
+body { min-width: 360px; margin: 0; padding: 16px; font: 14px "Segoe UI", system-ui, sans-serif; color: #1E293B; }
+label { display: block; margin: 0 0 12px; font-weight: 600; font-size: 13px; }
+input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; }
+button { padding: 9px 18px; border: 0; border-radius: 8px; background: #2B3B6B; color: #fff; font: 600 14px inherit; cursor: pointer; }
+#status { margin-left: 10px; color: #059669; font-size: 13px; }
+</style></head>
+<body>
+  <label>PRS server (API)<input id="api" placeholder="https://prs.example.com"></label>
+  <label>Website<input id="web" placeholder="https://prs.example.com"></label>
+  <button id="save">Save</button><span id="status"></span>
+  <script type="module" src="options.js"></script>
+</body></html>

@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- WPF for the windows; WinForms only for the system-tray NotifyIcon. -->
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>TimeTracker.Program</StartupObject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Resources\icon_active.ico</ApplicationIcon>
+    <AssemblyName>TimeTracker</AssemblyName>
+    <RootNamespace>TimeTracker</RootNamespace>
+    <Version>2.0.0</Version>
+    <!-- Allows building on Linux/CI; the app itself only runs on Windows -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <!-- Single-file, self-contained publish so employees never need .NET preinstalled -->
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- No console window flashing on startup -->
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms + WPF share type names (Application, MessageBox, Button...).
+         Drop the WinForms global usings; tray code names WinForms types explicitly. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same data contracts and time rules as the web API: the exe and the website always agree. -->
+    <ProjectReference Include="..\src\Prs.Contracts\Prs.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Everything is embedded INTO the single exe - not shipped as loose
+      files beside it. This matters because SelfInstaller only copies the
+      one .exe file when it installs itself (that's the whole point of a
+      single-file distribution); any loose "CopyToOutputDirectory" file
+      would silently go missing from the installed copy.
+    -->
+    <!-- -p:AgentConfig=local embeds Config\appsettings.local.json (test build pointing at http://127.0.0.1:5080). -->
+    <EmbeddedResource Include="Config\appsettings.json" Condition="'$(AgentConfig)' != 'local'">
+      <LogicalName>TimeTracker.Config.appsettings.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Config\appsettings.local.json" Condition="'$(AgentConfig)' == 'local'">
+      <LogicalName>TimeTracker.Config.appsettings.json</LogicalName>
+    </EmbeddedResource>
+    <None Remove="Config\appsettings.local.json" />
+    <EmbeddedResource Include="Resources\icon_active.ico">
+      <LogicalName>TimeTracker.Resources.icon_active.ico</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\icon_paused.ico">
+      <LogicalName>TimeTracker.Resources.icon_paused.ico</LogicalName>
+    </EmbeddedResource>
+    <!-- Logos as WPF resources for XAML (compiled into the exe, nothing loose to lose). -->
+    <Resource Include="Assets\ddd-logo.png" />
+    <Resource Include="Assets\ddd-logo-white.png" />
+  </ItemGroup>
+
+</Project>

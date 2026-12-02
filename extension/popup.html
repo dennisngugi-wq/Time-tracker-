@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><img src="icons/icon48.png" width="28" height="28" alt=""><strong>DDD Time Tracker</strong></header>
+  <main id="main" hidden>
+    <div id="state" class="state"><span class="dot"></span><span id="stateText"></span></div>
+    <div id="time" class="time">0:00:00</div>
+    <div class="bar"><div id="fill"></div></div>
+    <p id="pct" class="muted"></p>
+    <button id="toggle" class="btn"></button>
+    <a id="records" class="link" href="#">Open my records</a>
+  </main>
+  <main id="message" hidden>
+    <p id="messageText"></p>
+    <a id="signin" class="btn" href="#">Open the website</a>
+  </main>
+  <footer><a id="settings" href="#">Settings</a></footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
